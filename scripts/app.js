@@ -1,0 +1,817 @@
+(function () {
+  "use strict";
+
+  var data = window.EnergyLensData;
+  var logic = window.EnergyLensLogic;
+  var root = document.getElementById("app");
+  var page = document.body.getAttribute("data-page") || "dashboard";
+  var storageKey = "energylens-prototype-state";
+
+  function clone(value) {
+    return JSON.parse(JSON.stringify(value));
+  }
+
+  function defaultUploadsState() {
+    var uploads = {};
+
+    data.restaurants.forEach(function (restaurant) {
+      uploads[restaurant.id] = clone(data.defaultUploads[restaurant.id] || []);
+    });
+
+    return uploads;
+  }
+
+  function loadState() {
+    var fallback = {
+      restaurantId: data.restaurants[0].id,
+      month: data.months[0],
+      shift: "All shifts",
+      item: data.menuItems[0],
+      range: 30,
+      theme: "dark",
+      uploads: defaultUploadsState()
+    };
+
+    try {
+      var stored = JSON.parse(localStorage.getItem(storageKey) || "{}");
+      return {
+        restaurantId: stored.restaurantId || fallback.restaurantId,
+        month: data.months.indexOf(stored.month) !== -1 ? stored.month : fallback.month,
+        shift: stored.shift || fallback.shift,
+        item: data.menuItems.indexOf(stored.item) !== -1 ? stored.item : fallback.item,
+        range: stored.range === 7 ? 7 : 30,
+        theme: stored.theme === "light" ? "light" : "dark",
+        uploads: Object.assign(fallback.uploads, stored.uploads || {})
+      };
+    } catch (error) {
+      return fallback;
+    }
+  }
+
+  var state = loadState();
+
+  function saveState() {
+    localStorage.setItem(storageKey, JSON.stringify(state));
+  }
+
+  function applyTheme() {
+    if (document.body && document.body.setAttribute) {
+      document.body.setAttribute("data-theme", state.theme);
+    }
+  }
+
+  function getUploadsForRestaurant(restaurantId) {
+    if (!state.uploads[restaurantId]) {
+      state.uploads[restaurantId] = [];
+    }
+
+    return state.uploads[restaurantId];
+  }
+
+  function pageMeta(profile) {
+    var map = {
+      dashboard: {
+        title: "Restaurant Sustainability Dashboard",
+        description: "Monitor energy, carbon, food waste, and the actions that matter most for the month.",
+        pills: ["Monitor", "Analyze", "Act", "Engage"]
+      },
+      staff: {
+        title: "Staff Behavior Insights",
+        description: "See which shifts are creating repeated waste patterns and where targeted nudges can help.",
+        pills: ["Team score", "Shift comparison", "After-hours activity"]
+      },
+      food: {
+        title: "Food Waste Prediction",
+        description: "Use recent sales trends to forecast demand and tighten prep before waste happens.",
+        pills: ["Demand forecast", "Prep guidance", "Waste reduction"]
+      },
+      uploads: {
+        title: "Upload & Reports",
+        description: "Simulate the manager workflow from data upload to a quick sustainability summary.",
+        pills: ["Utility bill", "Sales CSV", "Export report"]
+      }
+    };
+
+    return map[page] || map.dashboard;
+  }
+
+  function themeToggleLabel() {
+    return state.theme === "dark" ? "Light mode" : "Dark mode";
+  }
+
+  function metricGlyph(tone) {
+    var glyphs = {
+      energy: "kWh",
+      carbon: "CO2",
+      waste: "Waste",
+      savings: "RM",
+      score: "AI",
+      mini: "AI"
+    };
+
+    return glyphs[tone] || "AI";
+  }
+
+  function leaderboardTrend(team) {
+    if (team.score >= 84) {
+      return { label: "+4 pts", direction: "up" };
+    }
+
+    if (team.score >= 72) {
+      return { label: "+1 pt", direction: "steady" };
+    }
+
+    return { label: "-3 pts", direction: "down" };
+  }
+
+  function createSidebar(profile) {
+    var links = [
+      { id: "dashboard", label: "Main Dashboard", href: "index.html", icon: "01" },
+      { id: "staff", label: "Staff Insights", href: "staff-insights.html", icon: "02" },
+      { id: "food", label: "Food Waste", href: "food-waste.html", icon: "03" },
+      { id: "uploads", label: "Upload / Reports", href: "upload-reports.html", icon: "04" }
+    ];
+
+    return [
+      '<aside class="sidebar">',
+      '  <div class="brand-card">',
+      '    <div class="brand-mark">EL</div>',
+      '    <div>',
+      '      <p class="eyebrow">EnergyLens F&amp;B AI</p>',
+      '      <h1>EnergyLens F&amp;B AI</h1>',
+      '      <p class="muted-copy">Restaurant Sustainability Control</p>',
+      "    </div>",
+      "  </div>",
+      '  <nav class="nav-list">',
+      links.map(function (link) {
+        return [
+          '<a class="nav-link' + (page === link.id ? " active" : "") + '" href="' + link.href + '">',
+          '  <span class="nav-index">' + link.icon + "</span>",
+          '  <span class="nav-label">' + link.label + "</span>",
+          "</a>"
+        ].join("");
+      }).join(""),
+      "  </nav>",
+      '  <p class="sidebar-note">AI-powered mock prototype built for a focused hackathon story.</p>',
+      "</aside>"
+    ].join("");
+  }
+
+  function createTopbar(profile) {
+    var meta = pageMeta(profile);
+
+    return [
+      '<header class="topbar">',
+      '  <div>',
+      '    <p class="eyebrow">Mock prototype for ' + data.currentDateLabel + '</p>',
+      '    <h2>' + meta.title + '</h2>',
+      '    <p class="muted-copy topbar-copy">' + meta.description + "</p>",
+      "  </div>",
+      '  <div class="topbar-controls">',
+      '    <label class="field">',
+      "      <span>Restaurant</span>",
+      '      <select id="restaurant-select">',
+      data.restaurants.map(function (restaurant) {
+        return '<option value="' + restaurant.id + '"' + (state.restaurantId === restaurant.id ? " selected" : "") + ">" + restaurant.name + " - " + restaurant.location + "</option>";
+      }).join(""),
+      "      </select>",
+      "    </label>",
+      '    <label class="field">',
+      "      <span>Month</span>",
+      '      <select id="month-select">',
+      data.months.map(function (month) {
+        return '<option value="' + month + '"' + (state.month === month ? " selected" : "") + ">" + month + "</option>";
+      }).join(""),
+      "      </select>",
+      "    </label>",
+      '    <div class="status-chip">Mock Prototype</div>',
+      '    <button class="theme-toggle" id="theme-toggle" type="button">' + themeToggleLabel() + "</button>",
+      "  </div>",
+      "</header>",
+      '<section class="context-bar">',
+      '  <div class="context-copy">',
+      '    <p class="eyebrow">Selected restaurant</p>',
+      '    <h3>' + profile.name + "</h3>",
+      '    <p class="muted-copy">' + profile.location + " / " + profile.descriptor + "</p>",
+      "  </div>",
+      '  <div class="context-meta">',
+      meta.pills.map(function (pill) {
+        return '<span class="category-pill">' + pill + "</span>";
+      }).join(""),
+      '    <span class="category-pill">Close ' + logic.formatClock(profile.closingHour) + "</span>",
+      '    <span class="category-pill">Green score ' + profile.greenScore + "/100</span>",
+      "  </div>",
+      "</section>"
+    ].join("");
+  }
+
+  function metricCard(label, value, note, tone) {
+    return [
+      '<article class="metric-card' + (tone ? " " + tone : "") + '">',
+      '  <div class="metric-top">',
+      '    <p class="metric-label">' + label + "</p>",
+      '    <span class="metric-glyph">' + metricGlyph(tone) + "</span>",
+      "  </div>",
+      '  <h3 class="metric-value">' + value + "</h3>",
+      '  <p class="metric-note">' + note + "</p>",
+      "</article>"
+    ].join("");
+  }
+
+  function card(title, body, subtitle, extraClass) {
+    return [
+      '<section class="card' + (extraClass ? " " + extraClass : "") + '">',
+      '  <div class="card-head">',
+      '    <div>',
+      '      <p class="section-kicker">' + (subtitle || "Live view") + "</p>",
+      '      <h3>' + title + "</h3>",
+      "    </div>",
+      "  </div>",
+      body,
+      "</section>"
+    ].join("");
+  }
+
+  function alertHero(profile) {
+    var topAlert = profile.alerts[0];
+    if (!topAlert) {
+      return "";
+    }
+
+    return [
+      '<section class="alert-hero">',
+      '  <div class="alert-hero-main">',
+      '    <div class="alert-hero-meta">',
+      '      <span class="alert-badge">High Priority</span>',
+      '      <span class="category-pill alert-pill">AI Detected</span>',
+      "    </div>",
+      '    <h3 class="alert-hero-title">' + topAlert.message + "</h3>",
+      '    <p class="alert-hero-copy">' + topAlert.cause + "</p>",
+      '    <div class="alert-hero-actions">',
+      '      <span class="hero-action-label">Recommended</span>',
+      '      <strong>' + topAlert.recommendation + "</strong>",
+      "    </div>",
+      '    <div class="alert-mini-list">',
+      profile.alerts.slice(1, 3).map(function (alert) {
+        return '<span class="mini-alert-pill">' + alert.device + " / " + alert.detectedAt + "</span>";
+      }).join(""),
+      "    </div>",
+      "  </div>",
+      '  <div class="alert-hero-impact">',
+      '    <div class="impact-tile">',
+      '      <p class="metric-label">Estimated financial impact</p>',
+      '      <strong>' + logic.formatCurrency(topAlert.monthlyLossRM) + "</strong>",
+      '      <span>Per month if unresolved</span>',
+      "    </div>",
+      '    <div class="impact-tile">',
+      '      <p class="metric-label">Carbon impact</p>',
+      '      <strong>' + topAlert.carbonKg + " kg CO2</strong>",
+      '      <span>Linked to after-hours load</span>',
+      "    </div>",
+      '    <div class="impact-tile">',
+      '      <p class="metric-label">Excess energy</p>',
+      '      <strong>' + topAlert.kwhLoss + " kWh</strong>",
+      '      <span>Above expected closing baseline</span>',
+      "    </div>",
+      "  </div>",
+      "</section>"
+    ].join("");
+  }
+
+  function createLineChart(values, strokeClass) {
+    var width = 620;
+    var height = 230;
+    var padding = 18;
+    var min = Math.min.apply(null, values);
+    var max = Math.max.apply(null, values);
+    var range = max - min || 1;
+
+    var points = values.map(function (value, index) {
+      var x = padding + (index * (width - (padding * 2)) / Math.max(values.length - 1, 1));
+      var y = height - padding - (((value - min) / range) * (height - (padding * 2)));
+      return x.toFixed(1) + "," + y.toFixed(1);
+    }).join(" ");
+
+    var areaPoints = padding + "," + (height - padding) + " " + points + " " + (width - padding) + "," + (height - padding);
+
+    return [
+      '<svg class="chart-svg" viewBox="0 0 ' + width + " " + height + '" role="img" aria-label="trend chart">',
+      '  <polygon class="chart-area ' + strokeClass + '" points="' + areaPoints + '"></polygon>',
+      '  <polyline class="chart-line ' + strokeClass + '" points="' + points + '"></polyline>',
+      values.map(function (value, index) {
+        var x = padding + (index * (width - (padding * 2)) / Math.max(values.length - 1, 1));
+        var y = height - padding - (((value - min) / range) * (height - (padding * 2)));
+        return '<circle class="chart-point ' + strokeClass + '" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4"></circle>';
+      }).join(""),
+      "</svg>"
+    ].join("");
+  }
+
+  function createBarTrend(values, labels, tone) {
+    var max = Math.max.apply(null, values);
+
+    return [
+      '<div class="bar-trend">',
+      values.map(function (value, index) {
+        var height = Math.max(18, Math.round((value / max) * 100));
+        return [
+          '<div class="bar-trend-item">',
+          '  <div class="bar-trend-bar ' + tone + '" style="height:' + height + '%"></div>',
+          '  <span class="bar-trend-label">' + labels[index] + "</span>",
+          "  <span class=\"bar-trend-value\">" + value + "</span>",
+          "</div>"
+        ].join("");
+      }).join(""),
+      "</div>"
+    ].join("");
+  }
+
+  function createTeamBars(rows) {
+    var maxScore = Math.max.apply(null, rows.map(function (row) {
+      return row.score;
+    })) || 100;
+
+    return rows.map(function (row) {
+      var width = Math.round((row.score / maxScore) * 100);
+      return [
+        '<div class="team-bar-row">',
+        '  <div class="team-bar-head">',
+        '    <span>' + row.team + "</span>",
+        '    <span>' + row.score + "/100</span>",
+        "  </div>",
+        '  <div class="team-bar-track"><div class="team-bar-fill" style="width:' + width + '%"></div></div>',
+        '  <div class="team-bar-meta"><span>' + row.badge + "</span><span>" + row.incidents + " incidents</span></div>",
+        "</div>"
+      ].join("");
+    }).join("");
+  }
+
+  function recommendationCard(recommendation, index) {
+    return [
+      '<article class="recommendation-card" tabindex="0">',
+      '  <div class="recommendation-meta">',
+      '    <div class="recommendation-headline">',
+      '      <span class="recommendation-rank">' + (index + 1) + "</span>",
+      '      <div>',
+      '        <span class="badge ' + recommendation.priority.toLowerCase() + '">' + recommendation.priority + "</span>",
+      '        <span class="category-pill recommendation-type">' + recommendation.category + "</span>",
+      "      </div>",
+      "    </div>",
+      '    <span class="recommendation-label">Recommended</span>',
+      "  </div>",
+      '  <h4>' + recommendation.title + "</h4>",
+      '  <p class="muted-copy">' + recommendation.detail + "</p>",
+      '  <div class="recommendation-impact">',
+      '    <span>' + logic.formatCurrency(recommendation.savingsRM) + "</span>",
+      '    <span>' + recommendation.carbonKg + " kg CO2</span>",
+      '    <span>' + recommendation.impactLabel + "</span>",
+      "  </div>",
+      "</article>"
+    ].join("");
+  }
+
+  function renderDashboard(profile) {
+    var wasteLabels = ["W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8", "W9", "W10", "W11", "W12", "W13", "W14"];
+
+    return [
+      '<div class="metric-grid">',
+      metricCard("Monthly energy", logic.formatKwh(profile.monthlyEnergy), "AI detected after-hours load around closing.", "energy"),
+      metricCard("Estimated carbon", logic.formatCarbon(profile.carbonEstimate), "Estimated from this month's electricity profile.", "carbon"),
+      metricCard("Predicted food waste", logic.formatKg(profile.foodWaste), "Kitchen PM and pastry prep are the main drivers.", "waste"),
+      metricCard("Potential monthly savings", logic.formatCurrency(profile.potentialSavings), "Recommended actions are prioritized by cost and carbon impact.", "savings"),
+      metricCard("Green score", profile.greenScore + "/100", "Blends energy efficiency, incidents, food waste, and follow-through.", "score"),
+      "</div>",
+      alertHero(profile),
+      '<div class="content-grid two-up">',
+      card(
+        "Daily Energy Trend",
+        [
+          '<div class="chart-wrap">',
+          createLineChart(profile.energySeries, "blue"),
+          '<div class="chart-footer"><span>14-day view</span><span>Closing hour: ' + logic.formatClock(profile.closingHour) + "</span></div>",
+          '<p class="panel-note"><span class="note-label">AI Note</span> Load remains elevated within the final operating hour on 4 recent days.</p>',
+          "</div>"
+        ].join(""),
+        "Monitor"
+      ),
+      card(
+        "Food Waste Trend",
+        [
+          createBarTrend(profile.wasteSeries, wasteLabels, "amber"),
+          '<p class="panel-note"><span class="note-label">Predicted</span> Pastry and soup prep continue to sit above weekday demand.</p>'
+        ].join(""),
+        "Analyze"
+      ),
+      "</div>",
+      card(
+        "Top 3 AI Recommendations",
+        '<div class="stack">' + profile.recommendations.map(function (recommendation, index) {
+          return recommendationCard(recommendation, index);
+        }).join("") + "</div>",
+        "Act"
+      ),
+      card(
+        "Team Leaderboard",
+        [
+          '<div class="stack compact">',
+          profile.leaderboard.map(function (team, index) {
+            var trend = leaderboardTrend(team);
+            return [
+              '<div class="leader-row">',
+              '  <div class="leader-rank">' + (index + 1) + "</div>",
+              '  <div class="leader-main">',
+              '    <h4>' + team.team + "</h4>",
+              '    <p class="muted-copy">' + team.incidents + " incidents / " + team.points + " reward points</p>",
+              "  </div>",
+              '  <div class="leader-side">',
+              '    <div class="score-pill">' + team.score + "/100</div>",
+              '    <span class="trend-pill ' + trend.direction + '">' + trend.label + "</span>",
+              "  </div>",
+              "</div>"
+            ].join("");
+          }).join(""),
+          "</div>"
+        ].join(""),
+        "Engage"
+      )
+    ].join("");
+  }
+
+  function renderStaff(profile) {
+    var insights = logic.getStaffInsights(state.restaurantId, state.month, state.shift);
+    var shiftOptions = ["All shifts", "AM", "PM", "Closing"];
+
+    return [
+      '<div class="segmented">',
+      shiftOptions.map(function (shift) {
+        return '<button class="segment-button' + (state.shift === shift ? " active" : "") + '" data-shift="' + shift + '">' + shift + "</button>";
+      }).join(""),
+      "</div>",
+      '<div class="content-grid two-up">',
+      card(
+        "Behavior Score by Team",
+        insights.comparison.length
+          ? createTeamBars(insights.comparison)
+          : '<div class="empty-state">No team score data for this shift yet.</div>',
+        "Compare teams"
+      ),
+      card(
+        "AI Nudges",
+        '<div class="stack">' + insights.nudges.map(function (nudge) {
+          return [
+            '<article class="nudge-card ' + nudge.tone + '">',
+            '  <span class="category-pill">' + nudge.team + "</span>",
+            '  <p>' + nudge.text + "</p>",
+            "</article>"
+          ].join("");
+        }).join("") + "</div>",
+        "Coach the team"
+      ),
+      "</div>",
+      '<div class="content-grid two-up">',
+      card(
+        "Repeated Waste Incidents",
+        insights.incidents.length
+          ? '<div class="incident-grid">' + insights.incidents.map(function (incident) {
+            return [
+              '<article class="insight-card">',
+              '  <div class="recommendation-meta">',
+              '    <span class="badge ' + incident.severity + '">' + incident.severity + "</span>",
+              '    <span class="category-pill">' + incident.team + "</span>",
+              "  </div>",
+              '  <h4>' + incident.label + "</h4>",
+              '  <p class="muted-copy">' + incident.count + " repeats this month</p>",
+              '  <p class="impact-copy">' + incident.nudge + "</p>",
+              "</article>"
+            ].join("");
+          }).join("") + "</div>"
+          : '<div class="empty-state">No repeated incidents for this shift.</div>',
+        "Waste patterns"
+      ),
+      card(
+        "After-Hours Activity",
+        insights.activity.length
+          ? [
+            '<div class="table-wrap">',
+            '  <table class="data-table">',
+            "    <thead><tr><th>Day</th><th>Team</th><th>Device</th><th>Duration</th><th>kWh</th></tr></thead>",
+            "    <tbody>",
+            insights.activity.map(function (row) {
+              return "<tr><td>" + row.day + "</td><td>" + row.team + "</td><td>" + row.device + "</td><td>" + row.durationMinutes + " min</td><td>" + row.kwh + "</td></tr>";
+            }).join(""),
+            "    </tbody>",
+            "  </table>",
+            "</div>"
+          ].join("")
+          : '<div class="empty-state">No after-hours activity logged for this shift.</div>',
+        "Track after close"
+      ),
+      "</div>",
+      card(
+        "Behavior Scoreboard",
+        '<div class="scoreboard-grid">' + profile.leaderboard.map(function (team) {
+          return [
+            '<article class="team-score-card">',
+            '  <p class="metric-label">' + team.team + "</p>",
+            '  <h4>' + team.score + "/100</h4>",
+            '  <p class="muted-copy">' + team.badge + " / " + team.incidents + " incidents / " + team.points + " pts</p>",
+            "</article>"
+          ].join("");
+        }).join("") + "</div>",
+        "Engage"
+      )
+    ].join("");
+  }
+
+  function renderFood(profile) {
+    var forecast = logic.getFoodForecast(state.restaurantId, state.item, state.month, state.range);
+
+    return [
+      '<div class="content-grid food-top-row">',
+      card(
+        "Menu Item",
+        [
+          '<label class="field full-width">',
+          "  <span>Item selector</span>",
+          '  <select id="item-select">',
+          data.menuItems.map(function (item) {
+            return '<option value="' + item + '"' + (state.item === item ? " selected" : "") + ">" + item + "</option>";
+          }).join(""),
+          "  </select>",
+          "</label>",
+          '<div class="segmented tight">',
+          '<button class="segment-button' + (state.range === 7 ? " active" : "") + '" data-range="7">Last 7 days</button>',
+          '<button class="segment-button' + (state.range === 30 ? " active" : "") + '" data-range="30">Last 30 days</button>',
+          "</div>"
+        ].join(""),
+        "Choose a product"
+      ),
+      card(
+        "Forecast Summary",
+        [
+          '<div class="forecast-summary">',
+          '  <div><span class="metric-label">Predicted demand tomorrow</span><strong>' + forecast.predictedDemand + " units</strong></div>",
+          '  <div><span class="metric-label">Suggested prep quantity</span><strong>' + forecast.recommendedPrep + " units</strong></div>",
+          '  <div><span class="metric-label">Expected waste reduction</span><strong>' + logic.formatPercent(forecast.wasteReduction) + "</strong></div>",
+          "  <div><span class=\"metric-label\">Risk tag</span><strong>" + forecast.riskLevel + "</strong></div>",
+          "</div>"
+        ].join(""),
+        "AI output"
+      ),
+      "</div>",
+      '<div class="content-grid two-up">',
+      card(
+        "Sales Trend",
+        [
+          '<div class="chart-wrap">',
+          createLineChart(forecast.series, "cyan"),
+          '<div class="chart-footer"><span>' + state.range + '-day trend</span><span>' + state.item + "</span></div>",
+          "</div>"
+        ].join(""),
+        "Historical demand"
+      ),
+      card(
+        "Prep Recommendation",
+        [
+          '<article class="forecast-card">',
+          '  <span class="category-pill">AI recommendation</span>',
+          '  <h4>' + forecast.suggestedAction + "</h4>",
+          '  <p class="muted-copy">Prepare ' + forecast.recommendedPrep + ' units instead of ' + forecast.defaultPrep + ' to lower avoidable waste.</p>',
+          '  <div class="recommendation-impact">',
+          '    <span>' + forecast.expectedWasteKg + " kg less waste</span>",
+          '    <span>' + logic.formatPercent(forecast.wasteReduction) + " reduction</span>",
+          '    <span>' + forecast.riskLevel + "</span>",
+          "  </div>",
+          "</article>",
+          '<div class="confidence-note">' + forecast.confidenceNote + "</div>"
+        ].join(""),
+        "Suggested action"
+      ),
+      "</div>",
+      card(
+        "Menu Watchlist",
+        '<div class="scoreboard-grid">' + data.menuItems.map(function (item) {
+          var itemForecast = logic.getFoodForecast(state.restaurantId, item, state.month, 30);
+          return [
+            '<article class="team-score-card' + (item === state.item ? " selected" : "") + '">',
+            '  <p class="metric-label">' + item + "</p>",
+            '  <h4>' + itemForecast.predictedDemand + " units</h4>",
+            '  <p class="muted-copy">Prep ' + itemForecast.recommendedPrep + " / " + logic.formatPercent(itemForecast.wasteReduction) + ' waste reduction</p>',
+            "</article>"
+          ].join("");
+        }).join("") + "</div>",
+        "Compare items"
+      )
+    ].join("");
+  }
+
+  function uploadBox(id, label, note, accept) {
+    return [
+      '<label class="upload-box" for="' + id + '">',
+      '  <input type="file" id="' + id + '" accept="' + accept + '" hidden>',
+      '  <span class="upload-tag">' + label + "</span>",
+      '  <h4>Upload ' + label + "</h4>",
+      '  <p class="muted-copy">' + note + "</p>",
+      '  <span class="upload-cta">Choose file</span>',
+      "</label>"
+    ].join("");
+  }
+
+  function renderUploads(profile) {
+    var uploads = getUploadsForRestaurant(state.restaurantId);
+    var summary = logic.getUploadSummary(state.restaurantId, state.month, uploads);
+
+    return [
+      '<div class="workflow-strip">',
+      '  <span>1. Upload utility bill</span>',
+      '  <span>2. Upload sales CSV</span>',
+      '  <span>3. Detect anomalies</span>',
+      '  <span>4. Export manager report</span>',
+      "</div>",
+      '<div class="content-grid three-up">',
+      uploadBox("utility-upload", "Utility bill", "Upload a PDF or CSV to simulate monthly electricity analysis.", ".pdf,.csv"),
+      uploadBox("sales-upload", "Sales CSV", "Drop simple sales history for menu-level food waste forecasting.", ".csv"),
+      uploadBox("waste-upload", "Waste log", "Optional: add a waste log to improve the quick summary.", ".csv,.xlsx,.txt"),
+      "</div>",
+      '<div class="content-grid two-up">',
+      card(
+        "Uploaded Files",
+        uploads.length
+          ? '<div class="stack">' + uploads.map(function (file) {
+            return [
+              '<article class="file-row">',
+              '  <div>',
+              '    <p class="metric-label">' + file.kind + "</p>",
+              '    <h4>' + file.name + "</h4>",
+              '    <p class="muted-copy">' + Math.max(1, Math.round(file.size / 1024)) + " KB / uploaded " + file.uploadedAt + "</p>",
+              "  </div>",
+              '  <span class="category-pill">Ready</span>',
+              "</article>"
+            ].join("");
+          }).join("") + "</div>"
+          : '<div class="empty-state">No files uploaded yet.</div>',
+        "Input data"
+      ),
+      card(
+        "Generated Quick Summary",
+        [
+          '<div class="summary-grid">',
+          metricCard("Alerts detected", String(summary.alertsDetected), "After-hours anomalies and waste patterns found.", "mini"),
+          metricCard("High-priority actions", String(summary.highPriorityRecommendations), "Immediate fixes to highlight in the demo.", "mini"),
+          metricCard("Predicted savings", logic.formatCurrency(summary.predictedSavings) + "/month", "Estimated monthly savings if top actions are completed.", "mini"),
+          metricCard("Estimated CO2 reduction", summary.carbonReductionPct + "%", "Based on the current action set and alert impact.", "mini"),
+          "</div>",
+          '<p class="summary-copy">' + summary.quickSummary + "</p>",
+          '<button class="primary-button" id="export-report">Export manager report</button>',
+          '<p class="muted-copy" id="export-status">Creates a text report for the selected restaurant.</p>'
+        ].join(""),
+        "Output"
+      ),
+      "</div>"
+    ].join("");
+  }
+
+  function renderMainContent(profile) {
+    if (page === "staff") {
+      return renderStaff(profile);
+    }
+
+    if (page === "food") {
+      return renderFood(profile);
+    }
+
+    if (page === "uploads") {
+      return renderUploads(profile);
+    }
+
+    return renderDashboard(profile);
+  }
+
+  function attachGlobalListeners() {
+    var restaurantSelect = document.getElementById("restaurant-select");
+    var monthSelect = document.getElementById("month-select");
+    var themeToggle = document.getElementById("theme-toggle");
+
+    if (restaurantSelect) {
+      restaurantSelect.addEventListener("change", function (event) {
+        state.restaurantId = event.target.value;
+        saveState();
+        render();
+      });
+    }
+
+    if (monthSelect) {
+      monthSelect.addEventListener("change", function (event) {
+        state.month = event.target.value;
+        saveState();
+        render();
+      });
+    }
+
+    if (themeToggle) {
+      themeToggle.addEventListener("click", function () {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        saveState();
+        applyTheme();
+        render();
+      });
+    }
+  }
+
+  function attachPageListeners() {
+    Array.from(document.querySelectorAll("[data-shift]")).forEach(function (button) {
+      button.addEventListener("click", function () {
+        state.shift = button.getAttribute("data-shift");
+        saveState();
+        render();
+      });
+    });
+
+    var itemSelect = document.getElementById("item-select");
+    if (itemSelect) {
+      itemSelect.addEventListener("change", function (event) {
+        state.item = event.target.value;
+        saveState();
+        render();
+      });
+    }
+
+    Array.from(document.querySelectorAll("[data-range]")).forEach(function (button) {
+      button.addEventListener("click", function () {
+        state.range = Number(button.getAttribute("data-range"));
+        saveState();
+        render();
+      });
+    });
+
+    [["utility-upload", "Utility bill"], ["sales-upload", "Sales CSV"], ["waste-upload", "Waste log"]].forEach(function (entry) {
+      var input = document.getElementById(entry[0]);
+      if (!input) {
+        return;
+      }
+
+      input.addEventListener("change", function (event) {
+        var files = Array.from(event.target.files || []);
+        if (!files.length) {
+          return;
+        }
+
+        var uploads = getUploadsForRestaurant(state.restaurantId);
+        files.forEach(function (file) {
+          uploads.unshift({
+            id: entry[0] + "-" + Date.now() + "-" + Math.random().toString(16).slice(2),
+            kind: entry[1],
+            name: file.name,
+            size: file.size || 1024,
+            uploadedAt: new Date().toLocaleTimeString("en-MY", { hour: "numeric", minute: "2-digit" })
+          });
+        });
+        saveState();
+        render();
+      });
+    });
+
+    var exportButton = document.getElementById("export-report");
+    if (exportButton) {
+      exportButton.addEventListener("click", function () {
+        var uploads = getUploadsForRestaurant(state.restaurantId);
+        var report = logic.buildManagerReport(state.restaurantId, state.month, uploads);
+        var blob = new Blob([report], { type: "text/plain" });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement("a");
+        link.href = url;
+        link.download = "energylens-" + state.restaurantId + "-" + state.month.toLowerCase().replace(/\s+/g, "-") + ".txt";
+        link.click();
+        URL.revokeObjectURL(url);
+
+        var status = document.getElementById("export-status");
+        if (status) {
+          status.textContent = "Manager report exported for " + logic.getRestaurantProfile(state.restaurantId, state.month).name + ".";
+        }
+      });
+    }
+  }
+
+  function render() {
+    var profile = logic.getRestaurantProfile(state.restaurantId, state.month);
+
+    applyTheme();
+    root.innerHTML = [
+      '<div class="shell">',
+      createSidebar(profile),
+      '  <main class="main-panel">',
+      createTopbar(profile),
+      '    <section class="page-content">',
+      renderMainContent(profile),
+      "    </section>",
+      "  </main>",
+      "</div>"
+    ].join("");
+
+    attachGlobalListeners();
+    attachPageListeners();
+  }
+
+  applyTheme();
+  render();
+}());
