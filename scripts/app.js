@@ -372,7 +372,7 @@
           label: "Kitchen Lights",
           shortLabel: "Lights",
           zone: "Hot Prep",
-          x: 17,
+          x: 16.6,
           y: 15,
           w: 16,
           h: 11,
@@ -538,6 +538,71 @@
     }
   };
 
+  function layoutAppliancesInZones(appliances, zones) {
+    var layoutById = {};
+
+    zones.forEach(function (zone) {
+      var zoneAppliances = appliances
+        .filter(function (appliance) {
+          return appliance.zone === zone.label;
+        })
+        .slice()
+        .sort(function (left, right) {
+          if (left.y !== right.y) {
+            return left.y - right.y;
+          }
+
+          return left.x - right.x;
+        });
+
+      if (!zoneAppliances.length) {
+        return;
+      }
+
+      var paddingX = 2.4;
+      var paddingBottom = 2.4;
+      var labelBand = 6.4;
+      var contentX = zone.x + paddingX;
+      var contentY = zone.y + labelBand;
+      var contentW = Math.max(6, zone.w - (paddingX * 2));
+      var contentH = Math.max(6, zone.h - labelBand - paddingBottom);
+
+      if (zoneAppliances.length === 1) {
+        var single = zoneAppliances[0];
+        layoutById[single.id] = {
+          x: contentX + ((contentW - single.w) / 2),
+          y: contentY + ((contentH - single.h) / 2)
+        };
+        return;
+      }
+
+      var rows = zoneAppliances.length === 2 ? 2 : Math.ceil(zoneAppliances.length / 2);
+      var gapY = rows === 1 ? 0 : Math.min(3, Math.max(1.6, contentH * 0.08));
+      var totalHeight = zoneAppliances.reduce(function (sum, appliance) {
+        return sum + appliance.h;
+      }, 0) + ((zoneAppliances.length - 1) * gapY);
+      var currentY = contentY + Math.max(0.5, (contentH - totalHeight) / 2);
+
+      zoneAppliances.forEach(function (appliance) {
+        layoutById[appliance.id] = {
+          x: contentX + ((contentW - appliance.w) / 2),
+          y: currentY
+        };
+        currentY += appliance.h + gapY;
+      });
+    });
+
+    return appliances.map(function (appliance) {
+      var positioned = layoutById[appliance.id];
+
+      if (!positioned) {
+        return appliance;
+      }
+
+      return Object.assign({}, appliance, positioned);
+    });
+  }
+
   function getKitchenLayoutData(profile) {
     var preset = kitchenLayoutPresets[profile.id] || kitchenLayoutPresets["kopi-satu"];
     var appliances = preset.appliances.map(function (appliance) {
@@ -578,6 +643,8 @@
           : appliance.aiReasoning
       };
     });
+
+    appliances = layoutAppliancesInZones(appliances, preset.zones);
 
     return {
       zones: preset.zones,
