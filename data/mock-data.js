@@ -354,6 +354,6 @@
     teamOrder: teamOrder,
     restaurants: restaurants,
     defaultUploads: defaultUploads,
-    currentDateLabel: "06 Apr 2026"
+    currentDateLabel: "07 Apr 2026"
   };
 }());

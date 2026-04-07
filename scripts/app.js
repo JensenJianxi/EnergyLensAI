@@ -28,7 +28,7 @@
       shift: "All shifts",
       item: data.menuItems[0],
       range: 30,
-      theme: "dark",
+      theme: "light",
       selectedApplianceId: null,
       uploads: defaultUploadsState()
     };
@@ -41,7 +41,7 @@
         shift: stored.shift || fallback.shift,
         item: data.menuItems.indexOf(stored.item) !== -1 ? stored.item : fallback.item,
         range: stored.range === 7 ? 7 : 30,
-        theme: stored.theme === "light" ? "light" : "dark",
+        theme: stored.theme === "dark" ? "dark" : "light",
         selectedApplianceId: stored.selectedApplianceId || null,
         uploads: Object.assign(fallback.uploads, stored.uploads || {})
       };
@@ -525,25 +525,33 @@
   }
 
   function createSidebar(profile) {
-    var links = [
+    var primaryLinks = [
       { id: "dashboard", label: "Main Dashboard", href: "index.html", icon: "01" },
       { id: "staff", label: "Staff Insights", href: "staff-insights.html", icon: "02" },
       { id: "food", label: "Food Waste", href: "food-waste.html", icon: "03" },
       { id: "uploads", label: "Upload / Reports", href: "upload-reports.html", icon: "04" }
     ];
+    var secondaryLinks = [
+      { id: "monitor", label: "Monitoring Feed", href: "index.html", icon: "M" },
+      { id: "reports", label: "Manager Reports", href: "upload-reports.html", icon: "R" }
+    ];
 
     return [
-      '<aside class="sidebar">',
-      '  <div class="brand-card">',
-      '    <div class="brand-mark">EL</div>',
-      '    <div>',
-      '      <p class="eyebrow">EnergyLens F&amp;B AI</p>',
-      '      <h1>EnergyLens F&amp;B AI</h1>',
-      '      <p class="muted-copy">Restaurant Sustainability Control</p>',
+      '<aside class="sidebar reference-sidebar">',
+      '  <div class="profile-card">',
+      '    <div class="profile-avatar">AR</div>',
+      '    <div class="profile-copy">',
+      '      <strong>Aisyah Rahman</strong>',
+      '      <span>ops@energylens.ai</span>',
       "    </div>",
+      '    <span class="profile-caret">v</span>',
       "  </div>",
-      '  <nav class="nav-list">',
-      links.map(function (link) {
+      '  <label class="sidebar-search">',
+      '    <span class="search-icon">o</span>',
+      '    <input type="text" placeholder="Search..." aria-label="Sidebar search">',
+      "  </label>",
+      '  <div class="sidebar-group">',
+      primaryLinks.map(function (link) {
         return [
           '<a class="nav-link' + (page === link.id ? " active" : "") + '" href="' + link.href + '">',
           '  <span class="nav-index">' + link.icon + "</span>",
@@ -551,57 +559,109 @@
           "</a>"
         ].join("");
       }).join(""),
-      "  </nav>",
-      '  <p class="sidebar-note">AI-powered mock prototype built for a focused hackathon story.</p>',
+      "  </div>",
+      '  <div class="sidebar-group sidebar-group-muted">',
+      '    <p class="sidebar-group-title">Workspace</p>',
+      '    <div class="sidebar-aux-row"><span class="nav-index aux">S</span><span>Settings</span></div>',
+      '    <div class="sidebar-sub-links">',
+      '      <span>Connected Service</span>',
+      '      <span>Password &amp; Security</span>',
+      "    </div>",
+      '    <div class="sidebar-aux-row"><span class="nav-index aux">T</span><span>Team</span></div>',
+      "  </div>",
+      '  <div class="sidebar-divider"></div>',
+      '  <div class="sidebar-group sidebar-group-secondary">',
+      secondaryLinks.map(function (link) {
+        return [
+          '<a class="nav-link secondary-link' + (page === "uploads" && link.id === "reports" ? " active" : "") + '" href="' + link.href + '">',
+          '  <span class="nav-index">' + link.icon + "</span>",
+          '  <span class="nav-label">' + link.label + "</span>",
+          "</a>"
+        ].join("");
+      }).join(""),
+      "  </div>",
+      '  <div class="sidebar-brand-footer">',
+      '    <span class="brand-mark footer-mark">EL</span>',
+      '    <div>',
+      '      <strong>EnergyLens F&amp;B AI</strong>',
+      '      <span>Restaurant Sustainability Control</span>',
+      "    </div>",
+      "  </div>",
       "</aside>"
+    ].join("");
+  }
+
+  function createPageTabs(profile) {
+    var tabs = [
+      { label: "Overview", active: page === "dashboard" },
+      { label: "Kitchen Layout", active: false },
+      { label: "Staff", active: page === "staff" },
+      { label: "Food Waste", active: page === "food" }
+    ];
+
+    return [
+      '<nav class="page-tabs">',
+      tabs.map(function (tab) {
+        return '<span class="page-tab' + (tab.active ? " active" : "") + '">' + tab.label + "</span>";
+      }).join(""),
+      "</nav>"
     ].join("");
   }
 
   function createTopbar(profile) {
     var meta = pageMeta(profile);
+    var heroTitle = page === "dashboard" ? profile.name : meta.title;
+    var heroSubtitle = page === "dashboard" ? profile.descriptor : meta.description;
 
     return [
-      '<header class="topbar">',
-      '  <div>',
-      '    <p class="eyebrow">Mock prototype for ' + data.currentDateLabel + '</p>',
-      '    <h2>' + meta.title + '</h2>',
-      '    <p class="muted-copy topbar-copy">' + meta.description + "</p>",
+      '<header class="app-header">',
+      '  <label class="global-search">',
+      '    <span class="search-icon large">o</span>',
+      '    <input type="text" placeholder="Search something..." aria-label="Global search">',
+      "  </label>",
+      '  <div class="header-tools">',
+      '    <button class="icon-button notification-button" type="button" aria-label="Notifications">!</button>',
+      '    <button class="theme-toggle compact-toggle" id="theme-toggle" type="button">' + themeToggleLabel() + "</button>",
+      '    <div class="company-badge">',
+      '      <div class="company-logo">EL</div>',
+      '      <div class="company-copy">',
+      '        <strong>EnergyLens Inc.</strong>',
+      '        <span>Brand</span>',
+      "      </div>",
+      "    </div>",
       "  </div>",
-      '  <div class="topbar-controls">',
-      '    <label class="field">',
-      "      <span>Restaurant</span>",
+      "</header>",
+      '<section class="page-hero-card">',
+      '  <div class="page-hero-main">',
+      '    <span class="hero-back">&lt;</span>',
+      '    <div class="hero-logo">E</div>',
+      '    <div class="hero-copy">',
+      '      <h2>' + heroTitle + "</h2>",
+      '      <p class="muted-copy">' + heroSubtitle + "</p>",
+      "    </div>",
+      "  </div>",
+      '  <div class="page-hero-meta">',
+      '    <div class="hero-meta-item"><span>Status</span><strong class="hero-status">Active</strong></div>',
+      '    <label class="hero-select">',
+      '      <span>Restaurant</span>',
       '      <select id="restaurant-select">',
       data.restaurants.map(function (restaurant) {
-        return '<option value="' + restaurant.id + '"' + (state.restaurantId === restaurant.id ? " selected" : "") + ">" + restaurant.name + " - " + restaurant.location + "</option>";
+        return '<option value="' + restaurant.id + '"' + (state.restaurantId === restaurant.id ? " selected" : "") + ">" + restaurant.name + "</option>";
       }).join(""),
       "      </select>",
       "    </label>",
-      '    <label class="field">',
-      "      <span>Month</span>",
+      '    <label class="hero-select">',
+      '      <span>Month</span>',
       '      <select id="month-select">',
       data.months.map(function (month) {
         return '<option value="' + month + '"' + (state.month === month ? " selected" : "") + ">" + month + "</option>";
       }).join(""),
       "      </select>",
       "    </label>",
-      '    <div class="status-chip">Mock Prototype</div>',
-      '    <button class="theme-toggle" id="theme-toggle" type="button">' + themeToggleLabel() + "</button>",
+      '    <div class="hero-meta-item"><span>Close</span><strong>' + logic.formatClock(profile.closingHour) + "</strong></div>",
       "  </div>",
-      "</header>",
-      '<section class="context-bar">',
-      '  <div class="context-copy">',
-      '    <p class="eyebrow">Selected restaurant</p>',
-      '    <h3>' + profile.name + "</h3>",
-      '    <p class="muted-copy">' + profile.location + " / " + profile.descriptor + "</p>",
-      "  </div>",
-      '  <div class="context-meta">',
-      meta.pills.map(function (pill) {
-        return '<span class="category-pill">' + pill + "</span>";
-      }).join(""),
-      '    <span class="category-pill">Close ' + logic.formatClock(profile.closingHour) + "</span>",
-      '    <span class="category-pill">Green score ' + profile.greenScore + "/100</span>",
-      "  </div>",
-      "</section>"
+      "</section>",
+      createPageTabs(profile)
     ].join("");
   }
 
@@ -749,11 +809,26 @@
   function renderKitchenLayoutPanel(profile) {
     var layoutData = getKitchenLayoutData(profile);
     var selected = getSelectedAppliance(layoutData);
+    var highCount = layoutData.appliances.filter(function (appliance) {
+      return appliance.priority === "high";
+    }).length;
+    var moderateCount = layoutData.appliances.filter(function (appliance) {
+      return appliance.priority === "medium";
+    }).length;
 
     return card(
       "Kitchen Layout",
       [
-        '<div class="kitchen-layout-wrap">',
+        '<div class="layout-hero-wrap">',
+        '  <div class="layout-hero-sidebar">',
+        '    <div class="layout-hero-stats">',
+        '      <div class="layout-hero-stat"><span>High priority</span><strong>' + highCount + " appliances</strong></div>",
+        '      <div class="layout-hero-stat"><span>Moderate risk</span><strong>' + moderateCount + " appliances</strong></div>",
+        '      <div class="layout-hero-stat"><span>Green score</span><strong>' + profile.greenScore + "/100</strong></div>",
+        '      <div class="layout-hero-stat"><span>AI updated</span><strong>' + data.currentDateLabel + "</strong></div>",
+        "    </div>",
+        renderApplianceDetails(selected),
+        "  </div>",
         '  <div class="kitchen-layout-map-column">',
         '    <div class="kitchen-layout-board">',
         presetZones(layoutData.zones),
@@ -779,10 +854,9 @@
         '      <span class="layout-hint">Hover for quick details / click any appliance for AI reasoning.</span>',
         "    </div>",
         "  </div>",
-        renderApplianceDetails(selected),
         "</div>"
       ].join(""),
-      "AI floor view",
+      "Kitchen monitoring",
       "kitchen-layout-card"
     );
   }
@@ -836,6 +910,156 @@
     ].join("");
   }
 
+  function renderRecommendationsTable(profile) {
+    return card(
+      "AI Recommendations",
+      [
+        '<div class="list-table-head">',
+        '  <span>Recommendation</span>',
+        '  <span>Priority</span>',
+        '  <span>Savings</span>',
+        "  <span>Impact</span>",
+        "</div>",
+        '<div class="list-table-body">',
+        profile.recommendations.map(function (recommendation, index) {
+          return [
+            '<div class="list-table-row">',
+            '  <div class="list-table-main">',
+            '    <span class="recommendation-rank">' + (index + 1) + "</span>",
+            '    <div>',
+            '      <strong>' + recommendation.title + "</strong>",
+            '      <p class="muted-copy">' + recommendation.detail + "</p>",
+            "    </div>",
+            "  </div>",
+            '  <span class="badge ' + recommendation.priority.toLowerCase() + '">' + recommendation.priority + "</span>",
+            '  <span>' + logic.formatCurrency(recommendation.savingsRM) + "</span>",
+            '  <span>' + recommendation.impactLabel + "</span>",
+            "</div>"
+          ].join("");
+        }).join(""),
+        "</div>"
+      ].join(""),
+      "Action queue",
+      "table-card"
+    );
+  }
+
+  function renderTeamComparisonCard(profile) {
+    return card(
+      "Team Performance",
+      [
+        '<div class="split-bars-card">',
+        profile.leaderboard.map(function (team) {
+          var trend = leaderboardTrend(team);
+          return [
+            '<div class="split-bar-row">',
+            '  <div class="split-bar-head">',
+            '    <span>' + team.team + "</span>",
+            '    <span>' + team.score + "/100 / " + team.incidents + " incidents</span>",
+            "  </div>",
+            '  <div class="split-bar-track"><div class="split-bar-fill score" style="width:' + team.score + '%"></div></div>',
+            '  <div class="split-bar-track incidents"><div class="split-bar-fill incidents" style="width:' + Math.min(100, team.incidents * 18) + '%"></div></div>',
+            '  <div class="split-bar-foot"><span>Score</span><span class="trend-pill ' + trend.direction + '">' + trend.label + "</span></div>",
+            "</div>"
+          ].join("");
+        }).join(""),
+        "</div>"
+      ].join(""),
+      "Shift behavior"
+    );
+  }
+
+  function createRadarChart(points) {
+    var size = 260;
+    var center = size / 2;
+    var radius = 86;
+    var labels = points.map(function (point) {
+      return point.label;
+    });
+
+    function axisPoint(index, scale) {
+      var angle = (-Math.PI / 2) + ((Math.PI * 2 * index) / points.length);
+      return {
+        x: center + (Math.cos(angle) * radius * scale),
+        y: center + (Math.sin(angle) * radius * scale)
+      };
+    }
+
+    var polygons = [0.25, 0.5, 0.75, 1].map(function (scale) {
+      return points.map(function (_, index) {
+        var point = axisPoint(index, scale);
+        return point.x.toFixed(1) + "," + point.y.toFixed(1);
+      }).join(" ");
+    });
+
+    var dataPolygon = points.map(function (point, index) {
+      var scaled = point.value / 100;
+      var coordinate = axisPoint(index, scaled);
+      return coordinate.x.toFixed(1) + "," + coordinate.y.toFixed(1);
+    }).join(" ");
+
+    return [
+      '<svg class="radar-chart" viewBox="0 0 ' + size + " " + size + '" role="img" aria-label="risk profile chart">',
+      polygons.map(function (polygon) {
+        return '<polygon class="radar-grid" points="' + polygon + '"></polygon>';
+      }).join(""),
+      points.map(function (_, index) {
+        var linePoint = axisPoint(index, 1);
+        return '<line class="radar-axis" x1="' + center + '" y1="' + center + '" x2="' + linePoint.x.toFixed(1) + '" y2="' + linePoint.y.toFixed(1) + '"></line>';
+      }).join(""),
+      '<polygon class="radar-data" points="' + dataPolygon + '"></polygon>',
+      points.map(function (point, index) {
+        var dataPoint = axisPoint(index, point.value / 100);
+        var labelPoint = axisPoint(index, 1.18);
+        return [
+          '<circle class="radar-dot" cx="' + dataPoint.x.toFixed(1) + '" cy="' + dataPoint.y.toFixed(1) + '" r="3.5"></circle>',
+          '<text class="radar-label" x="' + labelPoint.x.toFixed(1) + '" y="' + labelPoint.y.toFixed(1) + '">' + point.label + "</text>"
+        ].join("");
+      }).join(""),
+      "</svg>"
+    ].join("");
+  }
+
+  function renderRiskProfileCard(profile) {
+    var hvac = profile.alerts.filter(function (alert) {
+      return alert.device.toLowerCase().indexOf("ac") !== -1;
+    }).length * 24;
+    var lighting = profile.alerts.filter(function (alert) {
+      return alert.device.toLowerCase().indexOf("light") !== -1;
+    }).length * 22;
+    var cooling = profile.alerts.filter(function (alert) {
+      return alert.device.toLowerCase().indexOf("chiller") !== -1 || alert.device.toLowerCase().indexOf("cool") !== -1;
+    }).length * 20;
+    var prep = Math.min(100, profile.foodWaste);
+    var shutdown = Math.min(100, profile.alerts.length * 26);
+    var staff = Math.min(100, profile.teamIncidents.reduce(function (sum, incident) {
+      return sum + incident.count;
+    }, 0) * 6);
+    var points = [
+      { label: "HVAC", value: Math.max(16, hvac) },
+      { label: "Lighting", value: Math.max(12, lighting) },
+      { label: "Cooling", value: Math.max(14, cooling) },
+      { label: "Prep", value: Math.max(18, prep) },
+      { label: "Shutdown", value: Math.max(20, shutdown) },
+      { label: "Staff", value: Math.max(18, staff) }
+    ];
+
+    return card(
+      "Risk Profile",
+      [
+        '<div class="risk-profile-card">',
+        createRadarChart(points),
+        '<div class="risk-profile-legend">',
+        points.map(function (point) {
+          return '<span><i class="legend-dot normal"></i>' + point.label + " / " + point.value + "</span>";
+        }).join(""),
+        "</div>",
+        "</div>"
+      ].join(""),
+      "AI category scan"
+    );
+  }
+
   function recommendationCard(recommendation, index) {
     return [
       '<article class="recommendation-card" tabindex="0">',
@@ -861,70 +1085,21 @@
   }
 
   function renderDashboard(profile) {
-    var wasteLabels = ["W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8", "W9", "W10", "W11", "W12", "W13", "W14"];
-
     return [
-      '<div class="metric-grid">',
+      '<div class="dashboard-top-grid">',
+      '  <div class="dashboard-metric-grid">',
       metricCard("Monthly energy", logic.formatKwh(profile.monthlyEnergy), "AI detected after-hours load around closing.", "energy"),
       metricCard("Estimated carbon", logic.formatCarbon(profile.carbonEstimate), "Estimated from this month's electricity profile.", "carbon"),
       metricCard("Predicted food waste", logic.formatKg(profile.foodWaste), "Kitchen PM and pastry prep are the main drivers.", "waste"),
-      metricCard("Potential monthly savings", logic.formatCurrency(profile.potentialSavings), "Recommended actions are prioritized by cost and carbon impact.", "savings"),
-      metricCard("Green score", profile.greenScore + "/100", "Blends energy efficiency, incidents, food waste, and follow-through.", "score"),
-      "</div>",
-      alertHero(profile),
+      metricCard("Potential savings", logic.formatCurrency(profile.potentialSavings), "Recommended actions are prioritized by cost and carbon impact.", "savings"),
+      "  </div>",
       renderKitchenLayoutPanel(profile),
-      '<div class="content-grid two-up">',
-      card(
-        "Daily Energy Trend",
-        [
-          '<div class="chart-wrap">',
-          createLineChart(profile.energySeries, "blue"),
-          '<div class="chart-footer"><span>14-day view</span><span>Closing hour: ' + logic.formatClock(profile.closingHour) + "</span></div>",
-          '<p class="panel-note"><span class="note-label">AI Note</span> Load remains elevated within the final operating hour on 4 recent days.</p>',
-          "</div>"
-        ].join(""),
-        "Monitor"
-      ),
-      card(
-        "Food Waste Trend",
-        [
-          createBarTrend(profile.wasteSeries, wasteLabels, "amber"),
-          '<p class="panel-note"><span class="note-label">Predicted</span> Pastry and soup prep continue to sit above weekday demand.</p>'
-        ].join(""),
-        "Analyze"
-      ),
       "</div>",
-      card(
-        "Top 3 AI Recommendations",
-        '<div class="stack">' + profile.recommendations.map(function (recommendation, index) {
-          return recommendationCard(recommendation, index);
-        }).join("") + "</div>",
-        "Act"
-      ),
-      card(
-        "Team Leaderboard",
-        [
-          '<div class="stack compact">',
-          profile.leaderboard.map(function (team, index) {
-            var trend = leaderboardTrend(team);
-            return [
-              '<div class="leader-row">',
-              '  <div class="leader-rank">' + (index + 1) + "</div>",
-              '  <div class="leader-main">',
-              '    <h4>' + team.team + "</h4>",
-              '    <p class="muted-copy">' + team.incidents + " incidents / " + team.points + " reward points</p>",
-              "  </div>",
-              '  <div class="leader-side">',
-              '    <div class="score-pill">' + team.score + "/100</div>",
-              '    <span class="trend-pill ' + trend.direction + '">' + trend.label + "</span>",
-              "  </div>",
-              "</div>"
-            ].join("");
-          }).join(""),
-          "</div>"
-        ].join(""),
-        "Engage"
-      )
+      '<div class="dashboard-bottom-grid">',
+      renderRecommendationsTable(profile),
+      renderTeamComparisonCard(profile),
+      renderRiskProfileCard(profile),
+      "</div>"
     ].join("");
   }
 
