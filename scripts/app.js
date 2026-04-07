@@ -204,8 +204,8 @@
   var kitchenLayoutPresets = {
     "kopi-satu": {
       zones: [
-        { label: "Prep Line", x: 2, y: 12, w: 34, h: 28 },
-        { label: "Hot Line", x: 41, y: 14, w: 25, h: 30 },
+        { label: "Prep Line", x: 0.5, y: 12, w: 34, h: 28 },
+        { label: "Hot Line", x: 39, y: 15, w: 25, h: 30 },
         { label: "Front Dining", x: 66, y: 10, w: 26, h: 22 },
         { label: "Cold Storage", x: 62, y: 58, w: 30, h: 24 },
         { label: "Wash Station", x: 8, y: 62, w: 26, h: 20 }
