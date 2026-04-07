@@ -487,6 +487,12 @@ body[data-theme="light"] .badge.critical {
   color: #bfdbfe;
 }
 
+.badge.normal {
+  border: 1px solid rgba(59, 130, 246, 0.22);
+  background: rgba(59, 130, 246, 0.1);
+  color: #bfdbfe;
+}
+
 .alert-pill {
   border-color: rgba(59, 130, 246, 0.24);
   color: #bfdbfe;
@@ -717,6 +723,273 @@ body[data-theme="light"] .impact-tile {
 .bar-trend-value {
   color: var(--text-secondary);
   font-size: 0.72rem;
+}
+
+.kitchen-layout-card .card-head {
+  margin-bottom: 1rem;
+}
+
+.kitchen-layout-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.kitchen-layout-map-column {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.kitchen-layout-board {
+  position: relative;
+  min-height: 460px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01)),
+    linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+    var(--panel);
+  background-size: 100% 100%, 44px 44px, 44px 44px, auto;
+}
+
+body[data-theme="light"] .kitchen-layout-board {
+  background:
+    linear-gradient(180deg, rgba(15, 23, 42, 0.02), rgba(15, 23, 42, 0.01)),
+    linear-gradient(to right, rgba(100, 116, 139, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(100, 116, 139, 0.08) 1px, transparent 1px),
+    var(--panel);
+}
+
+.kitchen-zone {
+  position: absolute;
+  border: 1px dashed rgba(148, 163, 184, 0.3);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.025);
+  backdrop-filter: blur(6px);
+}
+
+.kitchen-zone span {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.appliance-marker {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  color: var(--text);
+  cursor: pointer;
+  background: linear-gradient(180deg, rgba(59, 130, 246, 0.14), rgba(59, 130, 246, 0.08));
+  box-shadow: 0 12px 20px rgba(15, 23, 42, 0.22);
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.appliance-marker:hover,
+.appliance-marker.selected {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 26px rgba(15, 23, 42, 0.28);
+}
+
+.appliance-marker.high {
+  border-color: rgba(239, 68, 68, 0.5);
+  background: linear-gradient(180deg, rgba(239, 68, 68, 0.22), rgba(239, 68, 68, 0.12));
+  box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.14), 0 0 24px rgba(239, 68, 68, 0.18);
+}
+
+.appliance-marker.medium {
+  border-color: rgba(245, 158, 11, 0.5);
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.08));
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.12), 0 0 20px rgba(245, 158, 11, 0.12);
+}
+
+.appliance-marker.normal {
+  border-color: rgba(59, 130, 246, 0.3);
+}
+
+.appliance-marker.selected {
+  outline: 2px solid rgba(249, 250, 251, 0.28);
+  outline-offset: 2px;
+}
+
+.appliance-marker-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.appliance-tooltip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  z-index: 5;
+  display: grid;
+  gap: 0.22rem;
+  min-width: 170px;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: rgba(17, 24, 39, 0.96);
+  color: var(--text);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 4px);
+  box-shadow: var(--shadow);
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+
+body[data-theme="light"] .appliance-tooltip {
+  background: rgba(255, 255, 255, 0.98);
+}
+
+.appliance-tooltip span {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+.appliance-marker:hover .appliance-tooltip,
+.appliance-marker:focus-visible .appliance-tooltip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.kitchen-layout-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  align-items: center;
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 0.35rem;
+  border-radius: 999px;
+  vertical-align: middle;
+}
+
+.legend-dot.high {
+  background: var(--red);
+}
+
+.legend-dot.medium {
+  background: var(--amber);
+}
+
+.legend-dot.normal {
+  background: var(--blue);
+}
+
+.layout-hint {
+  color: var(--text-muted);
+}
+
+.appliance-detail-card {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1rem;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(180deg, var(--panel-soft), var(--panel));
+  box-shadow: var(--shadow-soft);
+}
+
+.appliance-detail-card.high {
+  border-color: rgba(239, 68, 68, 0.32);
+  box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.08), 0 18px 32px rgba(239, 68, 68, 0.1);
+}
+
+.appliance-detail-card.medium {
+  border-color: rgba(245, 158, 11, 0.26);
+}
+
+.appliance-detail-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8rem;
+  align-items: flex-start;
+}
+
+.appliance-detail-head h4 {
+  margin: 0.18rem 0;
+  font-size: 1.2rem;
+}
+
+.appliance-detail-summary {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.detail-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.detail-stat {
+  display: grid;
+  gap: 0.18rem;
+  padding: 0.85rem 0.9rem;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.detail-stat span {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+}
+
+.detail-stat strong {
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+}
+
+.detail-block {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.detail-reason-list {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.detail-reason-item {
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.03);
+  line-height: 1.55;
+}
+
+.detail-callout {
+  padding: 0.9rem 1rem;
+  border: 1px solid rgba(29, 158, 117, 0.22);
+  border-radius: var(--radius-md);
+  background: rgba(29, 158, 117, 0.08);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.detail-footnote {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.82rem;
 }
 
 .recommendation-card,
@@ -1040,6 +1313,10 @@ body[data-theme="light"] .impact-tile {
   .alert-hero {
     grid-template-columns: 1fr;
   }
+
+  .kitchen-layout-wrap {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 1080px) {
@@ -1086,6 +1363,14 @@ body[data-theme="light"] .impact-tile {
 
   .leader-side {
     justify-items: start;
+  }
+
+  .kitchen-layout-board {
+    min-height: 380px;
+  }
+
+  .detail-stat-grid {
+    grid-template-columns: 1fr;
   }
 }
 
