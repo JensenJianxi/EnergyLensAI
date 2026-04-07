@@ -1092,7 +1092,7 @@
 
   function renderDashboard(profile) {
     return [
-      '<div class="dashboard-top-grid">',
+      '<div class="dashboard-overview-stack">',
       '  <div class="dashboard-metric-grid">',
       metricCard("Monthly energy", logic.formatKwh(profile.monthlyEnergy), "AI detected after-hours load around closing.", "energy"),
       metricCard("Estimated carbon", logic.formatCarbon(profile.carbonEstimate), "Estimated from this month's electricity profile.", "carbon"),

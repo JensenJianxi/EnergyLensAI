@@ -2296,8 +2296,13 @@ body[data-theme="light"] .page-tab.active::after {
   background: #2563eb;
 }
 
-body[data-theme="light"] .dashboard-top-grid {
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.38fr);
+.dashboard-overview-stack {
+  display: grid;
+  gap: 1rem;
+}
+
+body[data-theme="light"] .dashboard-metric-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1rem;
 }
 
@@ -2307,7 +2312,7 @@ body[data-theme="light"] .dashboard-bottom-grid {
 }
 
 body[data-theme="light"] .dashboard-metric-grid .metric-card,
-body[data-theme="light"] .dashboard-top-grid .kitchen-layout-card,
+body[data-theme="light"] .dashboard-overview-stack .kitchen-layout-card,
 body[data-theme="light"] .dashboard-bottom-grid .card {
   border: 1px solid rgba(148, 163, 184, 0.14);
   background: linear-gradient(180deg, #ffffff, #fbfcfe);
@@ -2448,10 +2453,13 @@ body[data-theme="light"] .watchlist-card .card-head {
 }
 
 @media (max-width: 1320px) {
-  body[data-theme="light"] .dashboard-top-grid,
   body[data-theme="light"] .dashboard-bottom-grid,
   body[data-theme="light"] .layout-hero-wrap {
     grid-template-columns: 1fr;
+  }
+
+  body[data-theme="light"] .dashboard-metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -2483,6 +2491,10 @@ body[data-theme="light"] .watchlist-card .card-head {
   }
 
   body[data-theme="light"] .layout-hero-stats {
+    grid-template-columns: 1fr;
+  }
+
+  body[data-theme="light"] .dashboard-metric-grid {
     grid-template-columns: 1fr;
   }
 }
