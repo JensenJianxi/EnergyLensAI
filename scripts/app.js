@@ -525,33 +525,28 @@
   }
 
   function createSidebar(profile) {
-    var primaryLinks = [
+    var links = [
       { id: "dashboard", label: "Main Dashboard", href: "index.html", icon: "01" },
       { id: "staff", label: "Staff Insights", href: "staff-insights.html", icon: "02" },
       { id: "food", label: "Food Waste", href: "food-waste.html", icon: "03" },
       { id: "uploads", label: "Upload / Reports", href: "upload-reports.html", icon: "04" }
     ];
-    var secondaryLinks = [
-      { id: "monitor", label: "Monitoring Feed", href: "index.html", icon: "M" },
-      { id: "reports", label: "Manager Reports", href: "upload-reports.html", icon: "R" }
-    ];
 
     return [
       '<aside class="sidebar reference-sidebar">',
-      '  <div class="profile-card">',
-      '    <div class="profile-avatar">AR</div>',
-      '    <div class="profile-copy">',
-      '      <strong>Aisyah Rahman</strong>',
-      '      <span>ops@energylens.ai</span>',
+      '  <div class="sidebar-brand-card">',
+      '    <div class="brand-mark">EL</div>',
+      '    <div class="sidebar-brand-copy">',
+      '      <strong>EnergyLens F&amp;B AI</strong>',
+      '      <span>Restaurant Sustainability Control</span>',
       "    </div>",
-      '    <span class="profile-caret">v</span>',
       "  </div>",
       '  <label class="sidebar-search">',
       '    <span class="search-icon">o</span>',
       '    <input type="text" placeholder="Search..." aria-label="Sidebar search">',
       "  </label>",
-      '  <div class="sidebar-group">',
-      primaryLinks.map(function (link) {
+      '  <nav class="sidebar-group">',
+      links.map(function (link) {
         return [
           '<a class="nav-link' + (page === link.id ? " active" : "") + '" href="' + link.href + '">',
           '  <span class="nav-index">' + link.icon + "</span>",
@@ -559,50 +554,23 @@
           "</a>"
         ].join("");
       }).join(""),
-      "  </div>",
-      '  <div class="sidebar-group sidebar-group-muted">',
-      '    <p class="sidebar-group-title">Workspace</p>',
-      '    <div class="sidebar-aux-row"><span class="nav-index aux">S</span><span>Settings</span></div>',
-      '    <div class="sidebar-sub-links">',
-      '      <span>Connected Service</span>',
-      '      <span>Password &amp; Security</span>',
-      "    </div>",
-      '    <div class="sidebar-aux-row"><span class="nav-index aux">T</span><span>Team</span></div>',
-      "  </div>",
-      '  <div class="sidebar-divider"></div>',
-      '  <div class="sidebar-group sidebar-group-secondary">',
-      secondaryLinks.map(function (link) {
-        return [
-          '<a class="nav-link secondary-link' + (page === "uploads" && link.id === "reports" ? " active" : "") + '" href="' + link.href + '">',
-          '  <span class="nav-index">' + link.icon + "</span>",
-          '  <span class="nav-label">' + link.label + "</span>",
-          "</a>"
-        ].join("");
-      }).join(""),
-      "  </div>",
-      '  <div class="sidebar-brand-footer">',
-      '    <span class="brand-mark footer-mark">EL</span>',
-      '    <div>',
-      '      <strong>EnergyLens F&amp;B AI</strong>',
-      '      <span>Restaurant Sustainability Control</span>',
-      "    </div>",
-      "  </div>",
+      "  </nav>",
       "</aside>"
     ].join("");
   }
 
   function createPageTabs(profile) {
     var tabs = [
-      { label: "Overview", active: page === "dashboard" },
-      { label: "Kitchen Layout", active: false },
-      { label: "Staff", active: page === "staff" },
-      { label: "Food Waste", active: page === "food" }
+      { label: "Overview", href: "index.html", active: page === "dashboard" },
+      { label: "Staff Insights", href: "staff-insights.html", active: page === "staff" },
+      { label: "Food Waste", href: "food-waste.html", active: page === "food" },
+      { label: "Reports", href: "upload-reports.html", active: page === "uploads" }
     ];
 
     return [
       '<nav class="page-tabs">',
       tabs.map(function (tab) {
-        return '<span class="page-tab' + (tab.active ? " active" : "") + '">' + tab.label + "</span>";
+        return '<a class="page-tab' + (tab.active ? " active" : "") + '" href="' + tab.href + '">' + tab.label + "</a>";
       }).join(""),
       "</nav>"
     ].join("");
@@ -611,7 +579,7 @@
   function createTopbar(profile) {
     var meta = pageMeta(profile);
     var heroTitle = page === "dashboard" ? profile.name : meta.title;
-    var heroSubtitle = page === "dashboard" ? profile.descriptor : meta.description;
+    var heroSubtitle = page === "dashboard" ? profile.location + " / " + profile.descriptor : meta.description;
 
     return [
       '<header class="app-header">',
@@ -620,21 +588,12 @@
       '    <input type="text" placeholder="Search something..." aria-label="Global search">',
       "  </label>",
       '  <div class="header-tools">',
-      '    <button class="icon-button notification-button" type="button" aria-label="Notifications">!</button>',
       '    <button class="theme-toggle compact-toggle" id="theme-toggle" type="button">' + themeToggleLabel() + "</button>",
-      '    <div class="company-badge">',
-      '      <div class="company-logo">EL</div>',
-      '      <div class="company-copy">',
-      '        <strong>EnergyLens Inc.</strong>',
-      '        <span>Brand</span>',
-      "      </div>",
-      "    </div>",
       "  </div>",
       "</header>",
       '<section class="page-hero-card">',
       '  <div class="page-hero-main">',
-      '    <span class="hero-back">&lt;</span>',
-      '    <div class="hero-logo">E</div>',
+      '    <div class="hero-logo">EL</div>',
       '    <div class="hero-copy">',
       '      <h2>' + heroTitle + "</h2>",
       '      <p class="muted-copy">' + heroSubtitle + "</p>",
@@ -659,6 +618,7 @@
       "      </select>",
       "    </label>",
       '    <div class="hero-meta-item"><span>Close</span><strong>' + logic.formatClock(profile.closingHour) + "</strong></div>",
+      '    <div class="hero-meta-item"><span>Green score</span><strong>' + profile.greenScore + "/100</strong></div>",
       "  </div>",
       "</section>",
       createPageTabs(profile)
@@ -815,16 +775,19 @@
     var moderateCount = layoutData.appliances.filter(function (appliance) {
       return appliance.priority === "medium";
     }).length;
+    var totalMonthlyLoss = layoutData.appliances.reduce(function (sum, appliance) {
+      return sum + (appliance.monthlyLossRM || 0);
+    }, 0);
 
     return card(
-      "Kitchen Layout",
+      "Restaurant Layout",
       [
         '<div class="layout-hero-wrap">',
         '  <div class="layout-hero-sidebar">',
         '    <div class="layout-hero-stats">',
         '      <div class="layout-hero-stat"><span>High priority</span><strong>' + highCount + " appliances</strong></div>",
         '      <div class="layout-hero-stat"><span>Moderate risk</span><strong>' + moderateCount + " appliances</strong></div>",
-        '      <div class="layout-hero-stat"><span>Green score</span><strong>' + profile.greenScore + "/100</strong></div>",
+        '      <div class="layout-hero-stat"><span>Estimated loss</span><strong>' + logic.formatCurrency(totalMonthlyLoss) + "/month</strong></div>",
         '      <div class="layout-hero-stat"><span>AI updated</span><strong>' + data.currentDateLabel + "</strong></div>",
         "    </div>",
         renderApplianceDetails(selected),
@@ -856,7 +819,7 @@
         "  </div>",
         "</div>"
       ].join(""),
-      "Kitchen monitoring",
+      "Live appliance view",
       "kitchen-layout-card"
     );
   }
@@ -966,6 +929,49 @@
         "</div>"
       ].join(""),
       "Shift behavior"
+    );
+  }
+
+  function renderApplianceWatchlist(profile) {
+    var layoutData = getKitchenLayoutData(profile);
+    var selected = getSelectedAppliance(layoutData);
+    var priorityRank = { high: 3, medium: 2, normal: 1 };
+    var watchlist = layoutData.appliances.slice().sort(function (left, right) {
+      if (priorityRank[right.priority] !== priorityRank[left.priority]) {
+        return priorityRank[right.priority] - priorityRank[left.priority];
+      }
+
+      if ((right.monthlyLossRM || 0) !== (left.monthlyLossRM || 0)) {
+        return (right.monthlyLossRM || 0) - (left.monthlyLossRM || 0);
+      }
+
+      return right.currentLoadKw - left.currentLoadKw;
+    }).slice(0, 5);
+
+    return card(
+      "Priority Appliances",
+      [
+        '<div class="watchlist-stack">',
+        watchlist.map(function (appliance) {
+          var statusLabel = appliance.priority === "high" ? "High" : appliance.priority === "medium" ? "Moderate" : "Stable";
+          return [
+            '<button type="button" class="appliance-watch-row ' + appliance.priority + (selected.id === appliance.id ? " selected" : "") + '" data-appliance-id="' + appliance.id + '">',
+            '  <div class="watch-row-main">',
+            '    <strong>' + appliance.label + "</strong>",
+            '    <span>' + appliance.zone + " / " + appliance.owner + "</span>",
+            "  </div>",
+            '  <div class="watch-row-side">',
+            '    <span class="badge ' + (appliance.priority === "high" ? "critical" : appliance.priority) + '">' + statusLabel + "</span>",
+            '    <strong>' + appliance.currentLoadKw.toFixed(1) + " kW</strong>",
+            '    <span>' + (appliance.monthlyLossRM ? logic.formatCurrency(appliance.monthlyLossRM) + "/mo" : "Within baseline") + "</span>",
+            "  </div>",
+            "</button>"
+          ].join("");
+        }).join(""),
+        "</div>"
+      ].join(""),
+      "Device watchlist",
+      "watchlist-card"
     );
   }
 
@@ -1098,7 +1104,7 @@
       '<div class="dashboard-bottom-grid">',
       renderRecommendationsTable(profile),
       renderTeamComparisonCard(profile),
-      renderRiskProfileCard(profile),
+      renderApplianceWatchlist(profile),
       "</div>"
     ].join("");
   }
