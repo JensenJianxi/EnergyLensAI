@@ -205,7 +205,7 @@
     "kopi-satu": {
       zones: [
         { label: "Prep Line", x: 0.5, y: 12, w: 34, h: 28 },
-        { label: "Hot Line", x: 39.5, y: 12, w: 25, h: 30 },
+        { label: "Hot Line", x: 40, y: 12, w: 25, h: 30 },
         { label: "Front Dining", x: 66, y: 10, w: 26, h: 22 },
         { label: "Cold Storage", x: 62, y: 58, w: 30, h: 24 },
         { label: "Wash Station", x: 8, y: 62, w: 26, h: 20 }
@@ -281,7 +281,7 @@
           shortLabel: "Fridge",
           zone: "Prep Line",
           x: 10.5,
-          y: 18,
+          y: 17,
           w: 16,
           h: 13,
           liveLoadKw: 1.7,
@@ -300,7 +300,7 @@
           label: "Fryer Bank",
           shortLabel: "Fryer",
           zone: "Hot Line",
-          x: 47,
+          x: 46,
           y: 31,
           w: 16,
           h: 12,
@@ -372,7 +372,7 @@
           label: "Kitchen Lights",
           shortLabel: "Lights",
           zone: "Hot Prep",
-          x: 18,
+          x: 17,
           y: 15,
           w: 16,
           h: 11,
