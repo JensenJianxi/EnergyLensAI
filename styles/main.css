@@ -743,6 +743,7 @@ body[data-theme="light"] .impact-tile {
 
 .kitchen-layout-board {
   position: relative;
+  aspect-ratio: 16 / 10;
   min-height: 460px;
   border: 1px solid var(--border-soft);
   border-radius: var(--radius-xl);
@@ -769,20 +770,28 @@ body[data-theme="light"] .kitchen-layout-board {
   border-radius: var(--radius-md);
   background: rgba(255, 255, 255, 0.025);
   backdrop-filter: blur(6px);
+  overflow: hidden;
 }
 
 .kitchen-zone span {
   position: absolute;
-  top: 10px;
-  left: 10px;
+  top: 12px;
+  left: 12px;
+  z-index: 1;
+  padding: 0.34rem 0.64rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.04);
   color: var(--text-secondary);
-  font-size: 0.74rem;
+  font-size: 0.7rem;
+  line-height: 1;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  pointer-events: none;
 }
 
 .appliance-marker {
   position: absolute;
+  z-index: 2;
   display: grid;
   place-items: center;
   border: 1px solid var(--border-soft);
@@ -2401,6 +2410,12 @@ body[data-theme="light"] .kitchen-layout-board {
 body[data-theme="light"] .kitchen-zone {
   border-color: rgba(148, 163, 184, 0.36);
   background: rgba(255, 255, 255, 0.54);
+}
+
+body[data-theme="light"] .kitchen-zone span {
+  background: rgba(255, 255, 255, 0.82);
+  color: #475569;
+  box-shadow: 0 6px 14px rgba(148, 163, 184, 0.08);
 }
 
 body[data-theme="light"] .appliance-marker {
