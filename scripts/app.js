@@ -463,32 +463,6 @@
     }
   };
 
-  function clamp(value, min, max) {
-    return Math.min(Math.max(value, min), max);
-  }
-
-  function balanceAppliancePlacement(appliance, zones) {
-    var zone = zones.find(function (item) {
-      return item.label === appliance.zone;
-    });
-
-    if (!zone) {
-      return appliance;
-    }
-
-    var edgePadding = 2.2;
-    var labelClearance = 4.5;
-    var minX = zone.x + edgePadding;
-    var maxX = zone.x + zone.w - appliance.w - edgePadding;
-    var minY = zone.y + labelClearance;
-    var maxY = zone.y + zone.h - appliance.h - edgePadding;
-
-    return Object.assign({}, appliance, {
-      x: clamp(appliance.x, minX, Math.max(minX, maxX)),
-      y: clamp(appliance.y, minY, Math.max(minY, maxY))
-    });
-  }
-
   function getKitchenLayoutData(profile) {
     var preset = kitchenLayoutPresets[profile.id] || kitchenLayoutPresets["kopi-satu"];
     var appliances = preset.appliances.map(function (appliance) {
@@ -497,37 +471,36 @@
       });
       var isHigh = alert && (alert.severity === "critical" || alert.severity === "high");
       var priority = isHigh ? "high" : alert ? "medium" : "normal";
-      var balancedAppliance = balanceAppliancePlacement(appliance, preset.zones);
 
       return {
-        id: balancedAppliance.id,
-        label: balancedAppliance.label,
-        shortLabel: balancedAppliance.shortLabel,
-        zone: balancedAppliance.zone,
-        x: balancedAppliance.x,
-        y: balancedAppliance.y,
-        w: balancedAppliance.w,
-        h: balancedAppliance.h,
+        id: appliance.id,
+        label: appliance.label,
+        shortLabel: appliance.shortLabel,
+        zone: appliance.zone,
+        x: appliance.x,
+        y: appliance.y,
+        w: appliance.w,
+        h: appliance.h,
         priority: priority,
-        currentLoadKw: alert ? Math.max(balancedAppliance.liveLoadKw, Math.round((balancedAppliance.liveLoadKw + 0.4) * 10) / 10) : balancedAppliance.liveLoadKw,
-        baselineLoadKw: balancedAppliance.baselineLoadKw,
-        owner: alert ? (alert.lastSeenTeam || balancedAppliance.owner) : balancedAppliance.owner,
-        lastChecked: alert ? alert.detectedAt : balancedAppliance.lastChecked,
-        usageNote: alert ? alert.cause : balancedAppliance.usageNote,
+        currentLoadKw: alert ? Math.max(appliance.liveLoadKw, Math.round((appliance.liveLoadKw + 0.4) * 10) / 10) : appliance.liveLoadKw,
+        baselineLoadKw: appliance.baselineLoadKw,
+        owner: alert ? (alert.lastSeenTeam || appliance.owner) : appliance.owner,
+        lastChecked: alert ? alert.detectedAt : appliance.lastChecked,
+        usageNote: alert ? alert.cause : appliance.usageNote,
         monthlyLossRM: alert ? alert.monthlyLossRM : 0,
         carbonKg: alert ? alert.carbonKg : 0,
         excessKwh: alert ? alert.kwhLoss : 0,
         afterHoursMinutes: alert ? (alert.afterHoursMinutes || Math.max(8, Math.round(alert.kwhLoss * 0.75))) : 0,
         recommendation: alert ? alert.recommendation : "No action needed",
-        summary: alert ? alert.message : balancedAppliance.label + " is within the expected operating range.",
+        summary: alert ? alert.message : appliance.label + " is within the expected operating range.",
         weeklyIncidents: alert ? (alert.weeklyIncidents || (priority === "high" ? 4 : 2)) : 0,
         aiReasoning: alert
           ? [
             "AI flagged this device because live draw stayed above baseline after closing.",
-            balancedAppliance.aiReasoning[0],
+            appliance.aiReasoning[0],
             "Recommended next step: " + alert.recommendation + "."
-          ].concat(balancedAppliance.aiReasoning.slice(1))
-          : balancedAppliance.aiReasoning
+          ].concat(appliance.aiReasoning.slice(1))
+          : appliance.aiReasoning
       };
     });
 
