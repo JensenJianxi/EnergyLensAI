@@ -2142,6 +2142,119 @@ body[data-theme="light"] .shell {
   justify-items: end;
 }
 
+.dashboard-secondary-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1fr;
+  gap: 0.85rem;
+}
+
+.secondary-stat-card {
+  display: grid;
+  gap: 0.22rem;
+  padding: 0.95rem 1rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 18px;
+  background: linear-gradient(180deg, var(--panel-elevated), var(--panel));
+  box-shadow: var(--shadow-soft);
+}
+
+.secondary-stat-card strong {
+  font-size: 1.08rem;
+  letter-spacing: -0.02em;
+}
+
+.ai-summary-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(300px, 0.9fr);
+  gap: 1rem;
+}
+
+.ai-summary-panel,
+.simulation-panel {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.ai-summary-copy {
+  margin: 0;
+  color: var(--text);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.behavior-insight-card {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.95rem 1rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 18px;
+  background: rgba(59, 130, 246, 0.06);
+}
+
+.behavior-insight-card.compact {
+  margin-bottom: 0.9rem;
+}
+
+.behavior-insight-card p {
+  margin: 0;
+  color: var(--text);
+  line-height: 1.55;
+}
+
+.behavior-pill,
+.simulate-impact-button {
+  justify-self: start;
+}
+
+.simulation-output,
+.simulation-placeholder,
+.explainability-note {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.95rem 1rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.simulation-output p,
+.simulation-placeholder,
+.explainability-note p {
+  margin: 0;
+}
+
+.simulation-output strong {
+  display: block;
+  font-size: 0.95rem;
+}
+
+.issue-flow-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.issue-step-card {
+  display: grid;
+  gap: 0.22rem;
+  padding: 0.95rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.issue-step-card span {
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.issue-step-card strong {
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
 body[data-theme="light"] .shell {
   margin: 18px;
   min-height: calc(100vh - 36px);
@@ -2302,8 +2415,12 @@ body[data-theme="light"] .page-tab.active::after {
 }
 
 body[data-theme="light"] .dashboard-metric-grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
+}
+
+body[data-theme="light"] .dashboard-secondary-grid {
+  grid-template-columns: 1.15fr 1fr 1fr;
 }
 
 body[data-theme="light"] .dashboard-bottom-grid {
@@ -2323,6 +2440,10 @@ body[data-theme="light"] .dashboard-metric-grid .metric-card {
   min-height: 180px;
   padding: 1.2rem;
   border-radius: 24px;
+}
+
+body[data-theme="light"] .primary-metric .metric-value {
+  font-size: clamp(2rem, 2.8vw, 2.8rem);
 }
 
 body[data-theme="light"] .metric-glyph {
@@ -2353,6 +2474,28 @@ body[data-theme="light"] .metric-value {
 
 body[data-theme="light"] .metric-note {
   max-width: 24ch;
+}
+
+body[data-theme="light"] .secondary-stat-card,
+body[data-theme="light"] .ai-summary-card {
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  background: linear-gradient(180deg, #ffffff, #fbfcfe);
+  box-shadow: 0 14px 28px rgba(148, 163, 184, 0.1);
+}
+
+body[data-theme="light"] .behavior-insight-card {
+  background: rgba(37, 99, 235, 0.05);
+}
+
+body[data-theme="light"] .simulation-output,
+body[data-theme="light"] .simulation-placeholder,
+body[data-theme="light"] .explainability-note {
+  background: #f8fafc;
+}
+
+body[data-theme="light"] .issue-step-card {
+  border-color: rgba(148, 163, 184, 0.16);
+  background: rgba(255, 255, 255, 0.62);
 }
 
 body[data-theme="light"] .kitchen-layout-card {
@@ -2453,6 +2596,9 @@ body[data-theme="light"] .watchlist-card .card-head {
 }
 
 @media (max-width: 1320px) {
+  .ai-summary-grid,
+  .issue-flow-grid,
+  .dashboard-secondary-grid,
   body[data-theme="light"] .dashboard-bottom-grid,
   body[data-theme="light"] .layout-hero-wrap {
     grid-template-columns: 1fr;
@@ -2495,6 +2641,10 @@ body[data-theme="light"] .watchlist-card .card-head {
   }
 
   body[data-theme="light"] .dashboard-metric-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-secondary-grid {
     grid-template-columns: 1fr;
   }
 }

@@ -30,6 +30,7 @@
       range: 30,
       theme: "light",
       selectedApplianceId: null,
+      showSimulation: false,
       uploads: defaultUploadsState()
     };
 
@@ -43,6 +44,7 @@
         range: stored.range === 7 ? 7 : 30,
         theme: stored.theme === "dark" ? "dark" : "light",
         selectedApplianceId: stored.selectedApplianceId || null,
+        showSimulation: stored.showSimulation === true,
         uploads: Object.assign(fallback.uploads, stored.uploads || {})
       };
     } catch (error) {
@@ -112,6 +114,79 @@
     };
 
     return glyphs[tone] || "AI";
+  }
+
+  function formatCarbonValue(tons) {
+    return tons.toFixed(2) + " tCO<sub>2</sub>";
+  }
+
+  function treeEquivalent(carbonKg) {
+    return Math.max(1, Math.round(carbonKg / 22));
+  }
+
+  function formatCarbonImpact(carbonKg) {
+    return "&#127793; " + carbonKg + " kg CO<sub>2</sub> (approx planting " + treeEquivalent(carbonKg) + " trees)";
+  }
+
+  function compactCause(cause) {
+    if (!cause) {
+      return "Manual shutdown missed";
+    }
+
+    if (cause.toLowerCase().indexOf("manual shutdown") !== -1) {
+      return "Manual shutdown missed";
+    }
+
+    return cause.replace("during closing walkthrough", "").replace(/\s+/g, " ").trim();
+  }
+
+  function compactFix(recommendation) {
+    if (!recommendation) {
+      return "Schedule auto shutoff";
+    }
+
+    if (recommendation.toLowerCase().indexOf("shutoff") !== -1 || recommendation.toLowerCase().indexOf("shut off") !== -1) {
+      return "Schedule auto shutoff";
+    }
+
+    return recommendation;
+  }
+
+  function dashboardScenario(profile) {
+    var biggestTeamIssue = profile.teamIncidents.slice().sort(function (left, right) {
+      return right.count - left.count;
+    })[0];
+    var totalAfterHoursKwh = profile.afterHoursActivity.reduce(function (sum, row) {
+      return sum + row.kwh;
+    }, 0) || 1;
+    var teamAfterHoursKwh = biggestTeamIssue
+      ? profile.afterHoursActivity
+        .filter(function (row) {
+          return row.team === biggestTeamIssue.team;
+        })
+        .reduce(function (sum, row) {
+          return sum + row.kwh;
+        }, 0)
+      : 0;
+    var behaviorShare = Math.max(10, Math.floor(((teamAfterHoursKwh / totalAfterHoursKwh) * 100) / 5) * 5);
+    var topAlert = profile.alerts[0] || null;
+
+    return {
+      topAlert: topAlert,
+      currentGreenScore: Math.max(54, profile.greenScore - 12),
+      projectedGreenScore: profile.greenScore,
+      simulatedSavings: Math.round(profile.potentialSavings * 0.91),
+      simulatedCarbonKg: Math.max(18, Math.round(profile.carbonEstimate * 1000 * 0.0705)),
+      aiInsightCopy: "This month, most energy waste comes from after-hours AC usage and closing shift behavior. Food waste is driven by over-preparation of pastry items.",
+      behaviorTitle: "&#128104;&#8205;&#127859; Behavior Insight (AI Detected)",
+      behaviorText: (biggestTeamIssue ? biggestTeamIssue.team : "Kitchen PM") + " shift is responsible for " + behaviorShare + "% of after-hours energy waste",
+      explainabilityText: "Based on repeated after-hours usage in 4 of the last 7 days",
+      foodWasteDriver: "Pastry over-preparation is the main waste driver",
+      topIssueProblem: topAlert && topAlert.device.toLowerCase().indexOf("ac") !== -1 ? "AC running after closing" : topAlert ? topAlert.device + " running after closing" : "After-hours waste detected",
+      topIssueCause: compactCause(topAlert ? topAlert.cause : ""),
+      topIssueFix: compactFix(topAlert ? topAlert.recommendation : ""),
+      topIssueImpact: topAlert ? logic.formatCurrency(topAlert.monthlyLossRM) + " + " + topAlert.carbonKg + " kg CO<sub>2</sub>" : logic.formatCurrency(0) + " + 0 kg CO<sub>2</sub>"
+    };
   }
 
   function leaderboardTrend(team) {
@@ -580,6 +655,8 @@
     var meta = pageMeta(profile);
     var heroTitle = page === "dashboard" ? profile.name : meta.title;
     var heroSubtitle = page === "dashboard" ? profile.location + " / " + profile.descriptor : meta.description;
+    var snapshot = page === "dashboard" ? dashboardScenario(profile) : null;
+    var greenScoreValue = snapshot ? snapshot.currentGreenScore : profile.greenScore;
 
     return [
       '<header class="app-header">',
@@ -618,16 +695,16 @@
       "      </select>",
       "    </label>",
       '    <div class="hero-meta-item"><span>Close</span><strong>' + logic.formatClock(profile.closingHour) + "</strong></div>",
-      '    <div class="hero-meta-item"><span>Green score</span><strong>' + profile.greenScore + "/100</strong></div>",
+      '    <div class="hero-meta-item"><span>Green score</span><strong>' + greenScoreValue + "/100</strong></div>",
       "  </div>",
       "</section>",
       createPageTabs(profile)
     ].join("");
   }
 
-  function metricCard(label, value, note, tone) {
+  function metricCard(label, value, note, tone, extraClass) {
     return [
-      '<article class="metric-card' + (tone ? " " + tone : "") + '">',
+      '<article class="metric-card' + (tone ? " " + tone : "") + (extraClass ? " " + extraClass : "") + '">',
       '  <div class="metric-top">',
       '    <p class="metric-label">' + label + "</p>",
       '    <span class="metric-glyph">' + metricGlyph(tone) + "</span>",
@@ -653,7 +730,8 @@
   }
 
   function alertHero(profile) {
-    var topAlert = profile.alerts[0];
+    var snapshot = dashboardScenario(profile);
+    var topAlert = snapshot.topAlert;
     if (!topAlert) {
       return "";
     }
@@ -662,36 +740,96 @@
       '<section class="alert-hero">',
       '  <div class="alert-hero-main">',
       '    <div class="alert-hero-meta">',
-      '      <span class="alert-badge">High Priority</span>',
+      '      <span class="alert-badge">&#128680; High Priority Issue</span>',
       '      <span class="category-pill alert-pill">AI Detected</span>',
       "    </div>",
-      '    <h3 class="alert-hero-title">' + topAlert.message + "</h3>",
-      '    <p class="alert-hero-copy">' + topAlert.cause + "</p>",
-      '    <div class="alert-hero-actions">',
-      '      <span class="hero-action-label">Recommended</span>',
-      '      <strong>' + topAlert.recommendation + "</strong>",
+      '    <h3 class="alert-hero-title">' + snapshot.topIssueProblem + "</h3>",
+      '    <div class="issue-flow-grid">',
+      '      <div class="issue-step-card">',
+      '        <span>Problem</span>',
+      '        <strong>' + snapshot.topIssueProblem + '</strong>',
+      "      </div>",
+      '      <div class="issue-step-card">',
+      '        <span>Impact</span>',
+      '        <strong>' + snapshot.topIssueImpact + '</strong>',
+      "      </div>",
+      '      <div class="issue-step-card">',
+      '        <span>Action</span>',
+      '        <strong>' + snapshot.topIssueFix + '</strong>',
+      "      </div>",
       "    </div>",
-      '    <div class="alert-mini-list">',
-      profile.alerts.slice(1, 3).map(function (alert) {
-        return '<span class="mini-alert-pill">' + alert.device + " / " + alert.detectedAt + "</span>";
-      }).join(""),
+      '    <div class="alert-hero-actions">',
+      '      <span class="hero-action-label">Cause</span>',
+      '      <strong>' + snapshot.topIssueCause + '</strong>',
+      "    </div>",
+      '    <div class="explainability-note">',
+      '      <span class="hero-action-label">Why AI Suggests This</span>',
+      '      <p class="muted-copy">' + snapshot.explainabilityText + '</p>',
       "    </div>",
       "  </div>",
       '  <div class="alert-hero-impact">',
       '    <div class="impact-tile">',
-      '      <p class="metric-label">Estimated financial impact</p>',
+      '      <p class="metric-label">Impact</p>',
       '      <strong>' + logic.formatCurrency(topAlert.monthlyLossRM) + "</strong>",
-      '      <span>Per month if unresolved</span>',
+      '      <span>Monthly loss if unresolved</span>',
       "    </div>",
       '    <div class="impact-tile">',
-      '      <p class="metric-label">Carbon impact</p>',
-      '      <strong>' + topAlert.carbonKg + " kg CO2</strong>",
+      '      <p class="metric-label">Carbon</p>',
+      '      <strong>' + formatCarbonImpact(topAlert.carbonKg) + "</strong>",
       '      <span>Linked to after-hours load</span>',
       "    </div>",
       '    <div class="impact-tile">',
-      '      <p class="metric-label">Excess energy</p>',
+      '      <p class="metric-label">Energy</p>',
       '      <strong>' + topAlert.kwhLoss + " kWh</strong>",
-      '      <span>Above expected closing baseline</span>',
+      '      <span>Above the expected closing baseline</span>',
+      "    </div>",
+      "  </div>",
+      "</section>"
+    ].join("");
+  }
+
+  function secondaryStat(label, value, note, tone) {
+    return [
+      '<article class="secondary-stat-card' + (tone ? " " + tone : "") + '">',
+      '  <p class="metric-label">' + label + "</p>",
+      '  <strong>' + value + "</strong>",
+      '  <p class="muted-copy">' + note + "</p>",
+      "</article>"
+    ].join("");
+  }
+
+  function renderAISummary(profile) {
+    var snapshot = dashboardScenario(profile);
+
+    return [
+      '<section class="card ai-summary-card">',
+      '  <div class="card-head">',
+      '    <div>',
+      '      <p class="section-kicker">AI Insight (New Section)</p>',
+      '      <h3>Monthly AI Summary</h3>',
+      "    </div>",
+      "  </div>",
+      '  <div class="ai-summary-grid">',
+      '    <div class="ai-summary-panel">',
+      '      <p class="ai-summary-copy">' + snapshot.aiInsightCopy + "</p>",
+      '      <div class="behavior-insight-card">',
+      '        <span class="category-pill behavior-pill">' + snapshot.behaviorTitle + "</span>",
+      '        <p>' + snapshot.behaviorText + "</p>",
+      "      </div>",
+      "    </div>",
+      '    <div class="simulation-panel">',
+      '      <button class="primary-button simulate-impact-button" id="simulate-impact" type="button">&#9654; Simulate Impact</button>',
+      '      <p class="muted-copy">Digital twin preview for the current action plan.</p>',
+      (state.showSimulation
+        ? [
+          '<div class="simulation-output">',
+          '  <p>If all recommendations are applied:</p>',
+          '  <strong>&#128176; Save ' + logic.formatCurrency(snapshot.simulatedSavings).replace("RM ", "RM") + '/month</strong>',
+          '  <strong>&#127793; Reduce ' + snapshot.simulatedCarbonKg + ' kg CO<sub>2</sub></strong>',
+          '  <strong>&#127941; Green Score: ' + snapshot.currentGreenScore + " -> " + snapshot.projectedGreenScore + "</strong>",
+          "</div>"
+        ].join("")
+        : '<div class="simulation-placeholder">Preview cost, carbon, and score uplift before taking action.</div>'),
       "    </div>",
       "  </div>",
       "</section>"
@@ -850,7 +988,7 @@
       '    <div class="detail-stat"><span>After-hours runtime</span><strong>' + (appliance.afterHoursMinutes ? appliance.afterHoursMinutes + " min" : "None") + "</strong></div>",
       '    <div class="detail-stat"><span>Weekly incidents</span><strong>' + appliance.weeklyIncidents + "</strong></div>",
       '    <div class="detail-stat"><span>Estimated loss</span><strong>' + (appliance.monthlyLossRM ? logic.formatCurrency(appliance.monthlyLossRM) : "Low") + "</strong></div>",
-      '    <div class="detail-stat"><span>Carbon impact</span><strong>' + (appliance.carbonKg ? appliance.carbonKg + " kg CO2" : "Stable") + "</strong></div>",
+      '    <div class="detail-stat"><span>Carbon impact</span><strong>' + (appliance.carbonKg ? appliance.carbonKg + " kg CO<sub>2</sub>" : "Stable") + "</strong></div>",
       "  </div>",
       '  <div class="detail-block">',
       '    <p class="section-kicker">Why AI flagged this</p>',
@@ -874,8 +1012,10 @@
   }
 
   function renderRecommendationsTable(profile) {
+    var snapshot = dashboardScenario(profile);
+
     return card(
-      "AI Recommendations",
+      "Top Actions",
       [
         '<div class="list-table-head">',
         '  <span>Recommendation</span>',
@@ -885,13 +1025,16 @@
         "</div>",
         '<div class="list-table-body">',
         profile.recommendations.map(function (recommendation, index) {
+          var title = recommendation.category === "Staff Behavior" ? "&#128104;&#8205;&#127859; Behavior Insight (AI Detected)" : recommendation.title;
+          var detail = recommendation.category === "Staff Behavior" ? snapshot.behaviorText : recommendation.detail;
+
           return [
             '<div class="list-table-row">',
             '  <div class="list-table-main">',
             '    <span class="recommendation-rank">' + (index + 1) + "</span>",
             '    <div>',
-            '      <strong>' + recommendation.title + "</strong>",
-            '      <p class="muted-copy">' + recommendation.detail + "</p>",
+            '      <strong>' + title + "</strong>",
+            '      <p class="muted-copy">' + detail + "</p>",
             "    </div>",
             "  </div>",
             '  <span class="badge ' + recommendation.priority.toLowerCase() + '">' + recommendation.priority + "</span>",
@@ -902,15 +1045,21 @@
         }).join(""),
         "</div>"
       ].join(""),
-      "Action queue",
+      "Top actions ranked by cost & carbon impact",
       "table-card"
     );
   }
 
   function renderTeamComparisonCard(profile) {
+    var snapshot = dashboardScenario(profile);
+
     return card(
       "Team Performance",
       [
+        '<div class="behavior-insight-card compact">',
+        '  <span class="category-pill behavior-pill">' + snapshot.behaviorTitle + "</span>",
+        '  <p>' + snapshot.behaviorText + "</p>",
+        "</div>",
         '<div class="split-bars-card">',
         profile.leaderboard.map(function (team) {
           var trend = leaderboardTrend(team);
@@ -1083,7 +1232,7 @@
       '  <p class="muted-copy">' + recommendation.detail + "</p>",
       '  <div class="recommendation-impact">',
       '    <span>' + logic.formatCurrency(recommendation.savingsRM) + "</span>",
-      '    <span>' + recommendation.carbonKg + " kg CO2</span>",
+      '    <span>' + recommendation.carbonKg + " kg CO<sub>2</sub></span>",
       '    <span>' + recommendation.impactLabel + "</span>",
       "  </div>",
       "</article>"
@@ -1091,14 +1240,22 @@
   }
 
   function renderDashboard(profile) {
+    var snapshot = dashboardScenario(profile);
+
     return [
       '<div class="dashboard-overview-stack">',
       '  <div class="dashboard-metric-grid">',
-      metricCard("Monthly energy", logic.formatKwh(profile.monthlyEnergy), "AI detected after-hours load around closing.", "energy"),
-      metricCard("Estimated carbon", logic.formatCarbon(profile.carbonEstimate), "Estimated from this month's electricity profile.", "carbon"),
-      metricCard("Predicted food waste", logic.formatKg(profile.foodWaste), "Kitchen PM and pastry prep are the main drivers.", "waste"),
-      metricCard("Potential savings", logic.formatCurrency(profile.potentialSavings), "Recommended actions are prioritized by cost and carbon impact.", "savings"),
+      metricCard("&#128176; Savings", logic.formatCurrency(profile.potentialSavings), "Top actions ranked by cost & carbon impact.", "savings", "primary-metric"),
+      metricCard("&#127793; Carbon", formatCarbonValue(profile.carbonEstimate), "Estimated monthly carbon footprint.", "carbon", "primary-metric"),
+      metricCard("&#9889; Energy", logic.formatKwh(profile.monthlyEnergy), "After-hours load is the biggest energy drag.", "energy", "primary-metric"),
       "  </div>",
+      '<div class="dashboard-secondary-grid">',
+      secondaryStat("Predicted food waste", logic.formatKg(profile.foodWaste), snapshot.foodWasteDriver, "waste"),
+      secondaryStat("Current green score", snapshot.currentGreenScore + "/100", "Before recommendation rollout", "score"),
+      secondaryStat("AI update", data.currentDateLabel, "Live prototype snapshot", "mini"),
+      "</div>",
+      renderAISummary(profile),
+      alertHero(profile),
       renderKitchenLayoutPanel(profile),
       "</div>",
       '<div class="dashboard-bottom-grid">',
@@ -1368,6 +1525,7 @@
       restaurantSelect.addEventListener("change", function (event) {
         state.restaurantId = event.target.value;
         state.selectedApplianceId = null;
+        state.showSimulation = false;
         saveState();
         render();
       });
@@ -1376,6 +1534,7 @@
     if (monthSelect) {
       monthSelect.addEventListener("change", function (event) {
         state.month = event.target.value;
+        state.showSimulation = false;
         saveState();
         render();
       });
@@ -1424,6 +1583,15 @@
         render();
       });
     });
+
+    var simulateImpactButton = document.getElementById("simulate-impact");
+    if (simulateImpactButton) {
+      simulateImpactButton.addEventListener("click", function () {
+        state.showSimulation = !state.showSimulation;
+        saveState();
+        render();
+      });
+    }
 
     [["utility-upload", "Utility bill"], ["sales-upload", "Sales CSV"], ["waste-upload", "Waste log"]].forEach(function (entry) {
       var input = document.getElementById(entry[0]);

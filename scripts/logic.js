@@ -229,6 +229,18 @@
       return right.count - left.count;
     })[0];
     var forecastLead = buildFoodRecommendation(profile, profile.month, "Curry Puff");
+    var totalAfterHoursKwh = profile.afterHoursActivity.reduce(function (sum, row) {
+      return sum + row.kwh;
+    }, 0) || 1;
+    var behaviorShare = biggestTeamIssue
+      ? Math.max(10, Math.floor(((profile.afterHoursActivity
+        .filter(function (row) {
+          return row.team === biggestTeamIssue.team;
+        })
+        .reduce(function (sum, row) {
+          return sum + row.kwh;
+        }, 0) / totalAfterHoursKwh) * 100) / 5) * 5)
+      : 0;
 
     if (topAlert) {
       recommendations.push({
@@ -246,11 +258,11 @@
       recommendations.push({
         category: "Staff Behavior",
         priority: biggestTeamIssue.count >= 3 ? "High" : "Medium",
-        title: biggestTeamIssue.nudge,
-        detail: biggestTeamIssue.team + " should complete the shutdown checklist before sign-off.",
+        title: "Behavior Insight (AI Detected)",
+        detail: biggestTeamIssue.team + " shift is responsible for " + behaviorShare + "% of after-hours energy waste.",
         savingsRM: 62 + (biggestTeamIssue.count * 12),
         carbonKg: 44 + (biggestTeamIssue.count * 10),
-        impactLabel: biggestTeamIssue.team + " is the highest waste team"
+        impactLabel: "Target closing behavior first"
       });
     }
 
