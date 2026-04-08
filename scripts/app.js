@@ -449,7 +449,7 @@
     },
     "dapur-rasa": {
       zones: [
-        { label: "Hot Kitchen", x: 2, y: 14, w: 38, h: 24 },
+        { label: "Hot Kitchen", x: 2, y: 14, w: 34, h: 28 },
         { label: "Front Counter", x: 66, y: 12, w: 24, h: 22 },
         { label: "Cold Prep", x: 46, y: 16, w: 18, h: 18 },
         { label: "Storage", x: 62, y: 58, w: 28, h: 22 },
