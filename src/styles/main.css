@@ -1290,8 +1290,10 @@ body[data-theme="light"] .appliance-tooltip {
 }
 
 .upload-box:hover {
-  border-color: rgba(29, 158, 117, 0.28);
-  background: linear-gradient(180deg, rgba(29, 158, 117, 0.12), rgba(17, 24, 39, 0.98));
+  transform: translateY(-2px);
+  border-color: rgba(29, 158, 117, 0.22);
+  background: linear-gradient(180deg, var(--panel), var(--panel-soft));
+  box-shadow: var(--shadow);
 }
 
 .upload-cta {
@@ -1302,6 +1304,11 @@ body[data-theme="light"] .appliance-tooltip {
   border-radius: var(--radius-sm);
   color: var(--text);
   background: rgba(255, 255, 255, 0.04);
+}
+
+.upload-box:hover .upload-cta {
+  border-color: rgba(29, 158, 117, 0.24);
+  background: rgba(29, 158, 117, 0.08);
 }
 
 .file-row {
@@ -2660,6 +2667,18 @@ body[data-theme="light"] .ai-summary-card {
 
 body[data-theme="light"] .behavior-insight-card {
   background: rgba(37, 99, 235, 0.05);
+}
+
+body[data-theme="light"] .upload-box:hover {
+  border-color: rgba(20, 128, 94, 0.18);
+  background: linear-gradient(180deg, #ffffff, #f8fbff);
+  box-shadow: 0 14px 28px rgba(148, 163, 184, 0.12);
+}
+
+body[data-theme="light"] .upload-box:hover .upload-cta {
+  border-color: rgba(20, 128, 94, 0.18);
+  background: rgba(20, 128, 94, 0.06);
+  color: #0f172a;
 }
 
 body[data-theme="light"] .simulation-output,
