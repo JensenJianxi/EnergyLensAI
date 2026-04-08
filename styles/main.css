@@ -1947,21 +1947,10 @@ body[data-theme="light"] .shell {
   overflow: hidden;
 }
 
-.split-bar-track.incidents {
-  height: 8px;
-  background: #f3f4f6;
-}
-
 .split-bar-fill.score {
   height: 100%;
   border-radius: inherit;
   background: linear-gradient(90deg, #4f46e5, #2563eb);
-}
-
-.split-bar-fill.incidents {
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #34d399, #10b981);
 }
 
 .risk-profile-card {

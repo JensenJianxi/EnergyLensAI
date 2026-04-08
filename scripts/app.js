@@ -1137,8 +1137,7 @@
             '    <span>' + team.score + "/100 / " + team.incidents + " incidents</span>",
             "  </div>",
             '  <div class="split-bar-track"><div class="split-bar-fill score" style="width:' + team.score + '%"></div></div>',
-            '  <div class="split-bar-track incidents"><div class="split-bar-fill incidents" style="width:' + Math.min(100, team.incidents * 18) + '%"></div></div>',
-            '  <div class="split-bar-foot"><span>Score</span><span class="trend-pill ' + trend.direction + '">' + trend.label + "</span></div>",
+            '  <div class="split-bar-foot"><span>' + team.badge + " / " + team.incidents + ' incidents</span><span class="trend-pill ' + trend.direction + '">' + trend.label + "</span></div>",
             "</div>"
           ].join("");
         }).join(""),
