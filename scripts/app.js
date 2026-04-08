@@ -29,6 +29,7 @@
       item: data.menuItems[0],
       range: 30,
       theme: "light",
+      loggedIn: true,
       selectedApplianceId: null,
       showSimulation: false,
       uploads: defaultUploadsState()
@@ -36,13 +37,17 @@
 
     try {
       var stored = JSON.parse(localStorage.getItem(storageKey) || "{}");
+      var hasStoredRestaurant = data.restaurants.some(function (restaurant) {
+        return restaurant.id === stored.restaurantId;
+      });
       return {
-        restaurantId: stored.restaurantId || fallback.restaurantId,
+        restaurantId: hasStoredRestaurant ? stored.restaurantId : fallback.restaurantId,
         month: data.months.indexOf(stored.month) !== -1 ? stored.month : fallback.month,
         shift: stored.shift || fallback.shift,
         item: data.menuItems.indexOf(stored.item) !== -1 ? stored.item : fallback.item,
         range: stored.range === 7 ? 7 : 30,
         theme: stored.theme === "dark" ? "dark" : "light",
+        loggedIn: stored.loggedIn !== false,
         selectedApplianceId: stored.selectedApplianceId || null,
         showSimulation: stored.showSimulation === true,
         uploads: Object.assign(fallback.uploads, stored.uploads || {})
@@ -202,141 +207,7 @@
   }
 
   var kitchenLayoutPresets = {
-    "kopi-satu": {
-      zones: [
-        { label: "Prep Line", x: 0.5, y: 12, w: 34, h: 28 },
-        { label: "Hot Line", x: 39, y: 12, w: 28, h: 30 },
-        { label: "Front Dining", x: 66, y: 10, w: 26, h: 22 },
-        { label: "Cold Storage", x: 62, y: 58, w: 30, h: 24 },
-        { label: "Wash Station", x: 8, y: 62, w: 26, h: 20 }
-      ],
-      appliances: [
-        {
-          id: "dining-ac",
-          device: "Dining area AC",
-          label: "Dining AC",
-          shortLabel: "AC",
-          zone: "Front Dining",
-          x: 73,
-          y: 14,
-          w: 16,
-          h: 11,
-          liveLoadKw: 6.4,
-          baselineLoadKw: 2.1,
-          owner: "Closing Team",
-          lastChecked: "10:35 PM",
-          usageNote: "Cooling loop still active after the last table left.",
-          aiReasoning: [
-            "Occupancy dropped to zero but compressor cycling continued for 42 minutes.",
-            "Thermostat setpoint did not move into the closing-time setback profile.",
-            "This pattern repeats most often on late-closing weekdays."
-          ]
-        },
-        {
-          id: "kitchen-lights",
-          device: "Kitchen lights",
-          label: "Kitchen Lights",
-          shortLabel: "Lights",
-          zone: "Hot Line",
-          x: 47,
-          y: 16,
-          w: 15,
-          h: 10,
-          liveLoadKw: 2.8,
-          baselineLoadKw: 0.8,
-          owner: "Kitchen PM",
-          lastChecked: "10:43 PM",
-          usageNote: "Task lighting remained on during final clean-down.",
-          aiReasoning: [
-            "Lighting stayed above shutdown baseline after fryer usage ended.",
-            "The close checklist was likely finished without a final lighting sweep.",
-            "Power draw suggests two task-light circuits were still live."
-          ]
-        },
-        {
-          id: "stockroom-chiller",
-          device: "Stockroom chiller fan",
-          label: "Stockroom Chiller",
-          shortLabel: "Chiller",
-          zone: "Cold Storage",
-          x: 69,
-          y: 65,
-          w: 18,
-          h: 12,
-          liveLoadKw: 2.2,
-          baselineLoadKw: 1.3,
-          owner: "Closing Team",
-          lastChecked: "10:54 PM",
-          usageNote: "Fan recovery load stayed elevated after a door-open event.",
-          aiReasoning: [
-            "Cooling recovery remained above baseline longer than the normal door-open window.",
-            "The temperature recovery curve suggests a door or seal was left open briefly.",
-            "The anomaly is moderate, but it still adds avoidable overnight load."
-          ]
-        },
-        {
-          id: "prep-fridge",
-          device: "Prep fridge",
-          label: "Prep Fridge",
-          shortLabel: "Fridge",
-          zone: "Prep Line",
-          x: 10.5,
-          y: 17,
-          w: 16,
-          h: 13,
-          liveLoadKw: 1.7,
-          baselineLoadKw: 1.8,
-          owner: "Kitchen AM",
-          lastChecked: "10:20 PM",
-          usageNote: "Operating within expected cooling range.",
-          aiReasoning: [
-            "No abnormal runtime was detected during the latest monitoring window.",
-            "Temperature recovery stayed aligned with the normal evening profile."
-          ]
-        },
-        {
-          id: "fryer-bank",
-          device: "Fryer bank",
-          label: "Fryer Bank",
-          shortLabel: "Fryer",
-          zone: "Hot Line",
-          x: 46,
-          y: 31,
-          w: 16,
-          h: 12,
-          liveLoadKw: 1.2,
-          baselineLoadKw: 1,
-          owner: "Kitchen PM",
-          lastChecked: "10:18 PM",
-          usageNote: "Standby draw is within expected shutdown range.",
-          aiReasoning: [
-            "Residual heat draw is normal and falls inside the standard cool-down envelope.",
-            "No repeated after-hours pattern was triggered for this appliance today."
-          ]
-        },
-        {
-          id: "dishwasher",
-          device: "Dishwasher",
-          label: "Dishwasher",
-          shortLabel: "Wash",
-          zone: "Wash Station",
-          x: 14,
-          y: 66,
-          w: 16,
-          h: 12,
-          liveLoadKw: 0.9,
-          baselineLoadKw: 0.8,
-          owner: "Closing Team",
-          lastChecked: "10:12 PM",
-          usageNote: "Normal end-of-shift drying cycle.",
-          aiReasoning: [
-            "The remaining load matches the standard drying and drain-down cycle.",
-            "No action needed unless runtime extends past the next 10 minutes."
-          ]
-        }
-      ]
-    },
-    "aneka-retail": {
+    "minato-yakitori": {
       zones: [
         { label: "Hot Prep", x: 8, y: 12, w: 34, h: 26 },
         { label: "Retail Display", x: 66, y: 10, w: 26, h: 24 },
@@ -446,95 +317,6 @@
           ]
         }
       ]
-    },
-    "dapur-rasa": {
-      zones: [
-        { label: "Hot Kitchen", x: 2, y: 14, w: 34, h: 34 },
-        { label: "Front Counter", x: 66, y: 12, w: 24, h: 22 },
-        { label: "Cold Prep", x: 46, y: 16, w: 18, h: 18 },
-        { label: "Storage", x: 62, y: 58, w: 28, h: 22 },
-        { label: "Wash", x: 12, y: 62, w: 24, h: 18 }
-      ],
-      appliances: [
-        {
-          id: "kitchen-lights",
-          device: "Kitchen lights",
-          label: "Kitchen Lights",
-          shortLabel: "Lights",
-          zone: "Hot Kitchen",
-          x: 18,
-          y: 16,
-          w: 16,
-          h: 11,
-          liveLoadKw: 2.1,
-          baselineLoadKw: 0.8,
-          owner: "Closing Team",
-          lastChecked: "9:44 PM",
-          usageNote: "Back prep lights remained on after the clean-down ended.",
-          aiReasoning: [
-            "Lighting draw persisted after the final prep station was cleared.",
-            "The issue is limited but still worth correcting for consistency."
-          ]
-        },
-        {
-          id: "dining-ac",
-          device: "Dining area AC",
-          label: "Dining AC",
-          shortLabel: "AC",
-          zone: "Front Counter",
-          x: 72,
-          y: 16,
-          w: 16,
-          h: 11,
-          liveLoadKw: 2.6,
-          baselineLoadKw: 1.8,
-          owner: "Closing Team",
-          lastChecked: "9:37 PM",
-          usageNote: "Cooling remained on for late takeaway pickups.",
-          aiReasoning: [
-            "HVAC stayed mildly above the closing baseline for the late pickup window.",
-            "Lowering the setpoint earlier would likely remove this excess load."
-          ]
-        },
-        {
-          id: "broth-warmer",
-          device: "Broth warmer",
-          label: "Broth Warmer",
-          shortLabel: "Warm",
-          zone: "Hot Kitchen",
-          x: 20,
-          y: 30,
-          w: 15,
-          h: 11,
-          liveLoadKw: 1,
-          baselineLoadKw: 0.9,
-          owner: "Kitchen PM",
-          lastChecked: "9:20 PM",
-          usageNote: "Stable cool-down behavior.",
-          aiReasoning: [
-            "Residual heat draw is inside the expected cool-down band."
-          ]
-        },
-        {
-          id: "prep-cooler",
-          device: "Prep cooler",
-          label: "Prep Cooler",
-          shortLabel: "Cooler",
-          zone: "Cold Prep",
-          x: 48,
-          y: 19,
-          w: 15,
-          h: 12,
-          liveLoadKw: 1.5,
-          baselineLoadKw: 1.5,
-          owner: "Kitchen AM",
-          lastChecked: "9:18 PM",
-          usageNote: "Cold hold is stable and within expected bounds.",
-          aiReasoning: [
-            "Temperature stability and compressor duty cycle look normal."
-          ]
-        }
-      ]
     }
   };
 
@@ -604,7 +386,7 @@
   }
 
   function getKitchenLayoutData(profile) {
-    var preset = kitchenLayoutPresets[profile.id] || kitchenLayoutPresets["kopi-satu"];
+    var preset = kitchenLayoutPresets[profile.id] || kitchenLayoutPresets[data.restaurants[0].id];
     var appliances = preset.appliances.map(function (appliance) {
       var alert = profile.alerts.find(function (item) {
         return item.device === appliance.device;
@@ -683,10 +465,6 @@
       '      <span>Restaurant Sustainability Control</span>',
       "    </div>",
       "  </div>",
-      '  <label class="sidebar-search">',
-      '    <span class="search-icon">o</span>',
-      '    <input type="text" placeholder="Search..." aria-label="Sidebar search">',
-      "  </label>",
       '  <nav class="sidebar-group">',
       links.map(function (link) {
         return [
@@ -697,6 +475,13 @@
         ].join("");
       }).join(""),
       "  </nav>",
+      '  <div class="sidebar-auth-card">',
+      '    <div class="sidebar-auth-copy">',
+      '      <span>Session</span>',
+      '      <strong>' + (state.loggedIn ? "Logged in" : "Logged out") + "</strong>",
+      "    </div>",
+      '    <button class="sidebar-auth-button" id="auth-toggle" type="button">' + (state.loggedIn ? "Logout" : "Login") + "</button>",
+      "  </div>",
       "</aside>"
     ].join("");
   }
@@ -727,33 +512,21 @@
 
     return [
       '<header class="app-header">',
-      '  <label class="global-search">',
-      '    <span class="search-icon large">o</span>',
-      '    <input type="text" placeholder="Search something..." aria-label="Global search">',
-      "  </label>",
       '  <div class="header-tools">',
       '    <button class="theme-toggle compact-toggle" id="theme-toggle" type="button">' + themeToggleLabel() + "</button>",
       "  </div>",
       "</header>",
       '<section class="page-hero-card">',
       '  <div class="page-hero-main">',
-      '    <div class="hero-logo"><img src="Logo.jpg" alt="EnergyLens F&B AI logo"></div>',
+      '    <div class="hero-logo"><img src="Restaurant_Logo.jpg" alt="' + profile.name + ' logo"></div>',
       '    <div class="hero-copy">',
       '      <h2>' + heroTitle + "</h2>",
       '      <p class="muted-copy">' + heroSubtitle + "</p>",
       "    </div>",
       "  </div>",
       '  <div class="page-hero-meta">',
-      '    <div class="hero-meta-item"><span>Status</span><strong class="hero-status">Active</strong></div>',
-      '    <label class="hero-select">',
-      '      <span>Restaurant</span>',
-      '      <select id="restaurant-select">',
-      data.restaurants.map(function (restaurant) {
-        return '<option value="' + restaurant.id + '"' + (state.restaurantId === restaurant.id ? " selected" : "") + ">" + restaurant.name + "</option>";
-      }).join(""),
-      "      </select>",
-      "    </label>",
-      '    <label class="hero-select">',
+      '    <div class="hero-meta-item hero-meta-status"><span>Status</span><strong class="hero-status">Active</strong></div>',
+      '    <label class="hero-select hero-meta-month">',
       '      <span>Month</span>',
       '      <select id="month-select">',
       data.months.map(function (month) {
@@ -761,8 +534,8 @@
       }).join(""),
       "      </select>",
       "    </label>",
-      '    <div class="hero-meta-item"><span>Close</span><strong>' + logic.formatClock(profile.closingHour) + "</strong></div>",
-      '    <div class="hero-meta-item"><span>Green score</span><strong>' + greenScoreValue + "/100</strong></div>",
+      '    <div class="hero-meta-item hero-meta-metric"><span>Close</span><strong>' + logic.formatClock(profile.closingHour) + "</strong></div>",
+      '    <div class="hero-meta-item hero-meta-metric"><span>Green score</span><strong>' + greenScoreValue + "/100</strong></div>",
       "  </div>",
       "</section>",
       createPageTabs(profile)
@@ -1092,13 +865,13 @@
 
           return [
             '<article class="action-card ' + priorityClass + '">',
+            '  <span class="badge action-card-badge ' + priorityClass + '">' + recommendation.priority + "</span>",
             '  <div class="action-card-main">',
             '    <span class="action-card-rank">Top action ' + (index + 1) + "</span>",
             '    <strong>' + title + "</strong>",
             '    <p class="muted-copy">' + detail + "</p>",
             "  </div>",
             '  <div class="action-card-side">',
-            '    <span class="badge ' + priorityClass + '">' + recommendation.priority + "</span>",
             '    <strong>' + logic.formatCurrency(recommendation.savingsRM) + "</strong>",
             '    <span>' + recommendation.impactLabel + "</span>",
             "  </div>",
@@ -1578,19 +1351,9 @@
   }
 
   function attachGlobalListeners() {
-    var restaurantSelect = document.getElementById("restaurant-select");
     var monthSelect = document.getElementById("month-select");
     var themeToggle = document.getElementById("theme-toggle");
-
-    if (restaurantSelect) {
-      restaurantSelect.addEventListener("change", function (event) {
-        state.restaurantId = event.target.value;
-        state.selectedApplianceId = null;
-        state.showSimulation = false;
-        saveState();
-        render();
-      });
-    }
+    var authToggle = document.getElementById("auth-toggle");
 
     if (monthSelect) {
       monthSelect.addEventListener("change", function (event) {
@@ -1606,6 +1369,14 @@
         state.theme = state.theme === "dark" ? "light" : "dark";
         saveState();
         applyTheme();
+        render();
+      });
+    }
+
+    if (authToggle) {
+      authToggle.addEventListener("click", function () {
+        state.loggedIn = !state.loggedIn;
+        saveState();
         render();
       });
     }
