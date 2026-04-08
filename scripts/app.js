@@ -530,7 +530,6 @@
       }).join(""),
       "      </select>",
       "    </label>",
-      '    <div class="hero-meta-item hero-meta-metric"><span>Close</span><strong>' + logic.formatClock(profile.closingHour) + "</strong></div>",
       '    <div class="hero-meta-item hero-meta-metric"><span>Green score</span><strong>' + greenScoreValue + "/100</strong></div>",
       "  </div>",
       "</section>",
