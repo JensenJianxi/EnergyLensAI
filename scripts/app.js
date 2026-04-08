@@ -449,7 +449,7 @@
     },
     "dapur-rasa": {
       zones: [
-        { label: "Hot Kitchen", x: 10, y: 14, w: 38, h: 24 },
+        { label: "Hot Kitchen", x: 2, y: 14, w: 38, h: 24 },
         { label: "Front Counter", x: 66, y: 12, w: 24, h: 22 },
         { label: "Cold Prep", x: 46, y: 16, w: 18, h: 18 },
         { label: "Storage", x: 62, y: 58, w: 28, h: 22 },
@@ -1082,38 +1082,33 @@
     var snapshot = dashboardScenario(profile);
 
     return card(
-      "Top Actions",
+      "Priority Actions",
       [
-        '<div class="list-table-head">',
-        '  <span>Recommendation</span>',
-        '  <span>Priority</span>',
-        '  <span>Savings</span>',
-        "  <span>Impact</span>",
-        "</div>",
-        '<div class="list-table-body">',
+        '<div class="action-stack">',
         profile.recommendations.map(function (recommendation, index) {
           var title = recommendation.category === "Staff Behavior" ? "&#128104;&#8205;&#127859; Behavior Insight (AI Detected)" : recommendation.title;
           var detail = recommendation.category === "Staff Behavior" ? snapshot.behaviorText : recommendation.detail;
+          var priorityClass = recommendation.priority.toLowerCase();
 
           return [
-            '<div class="list-table-row">',
-            '  <div class="list-table-main">',
-            '    <span class="recommendation-rank">' + (index + 1) + "</span>",
-            '    <div>',
-            '      <strong>' + title + "</strong>",
-            '      <p class="muted-copy">' + detail + "</p>",
-            "    </div>",
+            '<article class="action-card ' + priorityClass + '">',
+            '  <div class="action-card-main">',
+            '    <span class="action-card-rank">Top action ' + (index + 1) + "</span>",
+            '    <strong>' + title + "</strong>",
+            '    <p class="muted-copy">' + detail + "</p>",
             "  </div>",
-            '  <span class="badge ' + recommendation.priority.toLowerCase() + '">' + recommendation.priority + "</span>",
-            '  <span>' + logic.formatCurrency(recommendation.savingsRM) + "</span>",
-            '  <span>' + recommendation.impactLabel + "</span>",
-            "</div>"
+            '  <div class="action-card-side">',
+            '    <span class="badge ' + priorityClass + '">' + recommendation.priority + "</span>",
+            '    <strong>' + logic.formatCurrency(recommendation.savingsRM) + "</strong>",
+            '    <span>' + recommendation.impactLabel + "</span>",
+            "  </div>",
+            "</article>"
           ].join("");
         }).join(""),
         "</div>"
       ].join(""),
-      "Top actions ranked by cost & carbon impact",
-      "table-card"
+      "Action watchlist",
+      "action-list-card"
     );
   }
 

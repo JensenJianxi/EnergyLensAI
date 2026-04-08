@@ -17,7 +17,7 @@
   var restaurantSeeds = [
     {
       id: "kopi-satu",
-      name: "Kopi Satu Cafe",
+      name: "Starbucks",
       location: "Petaling Jaya",
       descriptor: "Late-closing neighborhood cafe with strong lunch traffic",
       closingHour: 22.5,
@@ -114,7 +114,7 @@
     },
     {
       id: "aneka-retail",
-      name: "Aneka Retail",
+      name: "McDonald's",
       location: "Shah Alam",
       descriptor: "Food retail concept with mixed grab-and-go demand",
       closingHour: 22,
@@ -211,7 +211,7 @@
     },
     {
       id: "dapur-rasa",
-      name: "Dapur Rasa",
+      name: "Subway",
       location: "Kuala Lumpur",
       descriptor: "Compact city kitchen with tighter controls and stronger compliance",
       closingHour: 21.5,
