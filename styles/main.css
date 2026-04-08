@@ -2637,3 +2637,241 @@ body[data-theme="light"] .watchlist-card .card-head {
     grid-template-columns: 1fr;
   }
 }
+
+body[data-theme="dark"] .shell {
+  background:
+    radial-gradient(circle at top left, rgba(29, 158, 117, 0.08), transparent 24%),
+    radial-gradient(circle at top right, rgba(59, 130, 246, 0.08), transparent 22%),
+    linear-gradient(180deg, #08111f 0%, #0f172a 100%);
+}
+
+body[data-theme="dark"] .reference-sidebar {
+  gap: 1rem;
+  padding: 1rem;
+  background: linear-gradient(180deg, rgba(10, 18, 32, 0.96), rgba(15, 23, 42, 0.94));
+}
+
+body[data-theme="dark"] .sidebar-brand-card {
+  background: linear-gradient(180deg, rgba(22, 33, 51, 0.98), rgba(11, 18, 32, 0.98));
+  border-color: rgba(71, 85, 105, 0.32);
+  box-shadow: 0 18px 28px rgba(2, 6, 23, 0.3);
+}
+
+body[data-theme="dark"] .reference-sidebar .brand-mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(29, 158, 117, 0.26), rgba(59, 130, 246, 0.22));
+  color: #f8fafc;
+}
+
+body[data-theme="dark"] .reference-sidebar .sidebar-search,
+body[data-theme="dark"] .global-search,
+body[data-theme="dark"] .compact-toggle,
+body[data-theme="dark"] .hero-select select {
+  background: rgba(15, 23, 42, 0.88);
+  border-color: rgba(71, 85, 105, 0.34);
+  color: #f8fafc;
+}
+
+body[data-theme="dark"] .compact-toggle {
+  min-height: 42px;
+  padding: 0.7rem 1rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+body[data-theme="dark"] .compact-toggle:hover {
+  border-color: rgba(59, 130, 246, 0.34);
+  background: linear-gradient(180deg, rgba(37, 99, 235, 0.18), rgba(30, 41, 59, 0.92));
+}
+
+body[data-theme="dark"] .global-search input::placeholder,
+body[data-theme="dark"] .sidebar-search input::placeholder {
+  color: #94a3b8;
+}
+
+body[data-theme="dark"] .reference-sidebar .nav-link {
+  color: #94a3b8;
+}
+
+body[data-theme="dark"] .reference-sidebar .nav-link:hover {
+  transform: none;
+  border-color: rgba(59, 130, 246, 0.18);
+  background: rgba(30, 41, 59, 0.62);
+}
+
+body[data-theme="dark"] .reference-sidebar .nav-link.active {
+  color: #f8fafc;
+  border-color: rgba(29, 158, 117, 0.34);
+  background: linear-gradient(180deg, rgba(29, 158, 117, 0.16), rgba(15, 23, 42, 0.94));
+  box-shadow: 0 12px 24px rgba(2, 6, 23, 0.24);
+}
+
+body[data-theme="dark"] .reference-sidebar .nav-index {
+  background: rgba(255, 255, 255, 0.05);
+  color: #94a3b8;
+}
+
+body[data-theme="dark"] .reference-sidebar .nav-link.active .nav-index {
+  background: rgba(29, 158, 117, 0.2);
+  color: #d1fae5;
+}
+
+body[data-theme="dark"] .main-panel {
+  padding: 1.2rem 1.35rem 1.35rem;
+  background: linear-gradient(180deg, rgba(8, 17, 31, 0.92), rgba(15, 23, 42, 0.98));
+}
+
+body[data-theme="dark"] .app-header,
+body[data-theme="dark"] .page-hero-card,
+body[data-theme="dark"] .page-tabs {
+  border: 1px solid rgba(51, 65, 85, 0.7);
+  background: linear-gradient(180deg, rgba(10, 18, 32, 0.96), rgba(15, 23, 42, 0.96));
+  box-shadow: 0 18px 32px rgba(2, 6, 23, 0.22);
+}
+
+body[data-theme="dark"] .app-header {
+  padding: 0.9rem 1.05rem;
+  margin-bottom: 0.8rem;
+  border-radius: 24px;
+}
+
+body[data-theme="dark"] .page-hero-card {
+  padding: 1.15rem 1.2rem;
+  margin-bottom: 0.7rem;
+  border-radius: 28px;
+}
+
+body[data-theme="dark"] .page-tabs {
+  gap: 1.4rem;
+  padding: 0 1.15rem;
+  margin-bottom: 1rem;
+  border-radius: 22px;
+}
+
+body[data-theme="dark"] .page-tab {
+  color: #94a3b8;
+}
+
+body[data-theme="dark"] .page-tab.active {
+  color: #f8fafc;
+}
+
+body[data-theme="dark"] .page-tab.active::after {
+  background: #3b82f6;
+}
+
+body[data-theme="dark"] .hero-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.34rem 0.68rem;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.14);
+  color: #4ade80;
+}
+
+body[data-theme="dark"] .dashboard-metric-grid .metric-card,
+body[data-theme="dark"] .dashboard-overview-stack .kitchen-layout-card,
+body[data-theme="dark"] .dashboard-bottom-grid .card,
+body[data-theme="dark"] .secondary-stat-card,
+body[data-theme="dark"] .ai-summary-card {
+  border: 1px solid rgba(51, 65, 85, 0.72);
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.98), rgba(17, 24, 39, 0.98));
+  box-shadow: 0 20px 36px rgba(2, 6, 23, 0.24);
+}
+
+body[data-theme="dark"] .dashboard-metric-grid .metric-card {
+  min-height: 180px;
+  padding: 1.2rem;
+  border-radius: 24px;
+}
+
+body[data-theme="dark"] .metric-value,
+body[data-theme="dark"] .card h3,
+body[data-theme="dark"] .card h4,
+body[data-theme="dark"] .hero-copy h2,
+body[data-theme="dark"] .sidebar-brand-copy strong,
+body[data-theme="dark"] .watch-row-main strong,
+body[data-theme="dark"] .watch-row-side strong,
+body[data-theme="dark"] .secondary-stat-card strong {
+  color: #f8fafc;
+}
+
+body[data-theme="dark"] .metric-note,
+body[data-theme="dark"] .muted-copy,
+body[data-theme="dark"] .sidebar-brand-copy span,
+body[data-theme="dark"] .watch-row-main span,
+body[data-theme="dark"] .watch-row-side span,
+body[data-theme="dark"] .hero-meta-item span,
+body[data-theme="dark"] .hero-select span,
+body[data-theme="dark"] .page-tab,
+body[data-theme="dark"] .section-kicker,
+body[data-theme="dark"] .metric-label {
+  color: #94a3b8;
+}
+
+body[data-theme="dark"] .metric-glyph {
+  background: rgba(255, 255, 255, 0.06);
+  color: #cbd5e1;
+}
+
+body[data-theme="dark"] .metric-card.energy .metric-glyph {
+  background: rgba(59, 130, 246, 0.18);
+  color: #93c5fd;
+}
+
+body[data-theme="dark"] .metric-card.carbon .metric-glyph,
+body[data-theme="dark"] .metric-card.savings .metric-glyph {
+  background: rgba(34, 197, 94, 0.16);
+  color: #86efac;
+}
+
+body[data-theme="dark"] .metric-card.waste .metric-glyph {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fcd34d;
+}
+
+body[data-theme="dark"] .behavior-insight-card {
+  background: rgba(37, 99, 235, 0.1);
+  border-color: rgba(59, 130, 246, 0.22);
+}
+
+body[data-theme="dark"] .simulation-output,
+body[data-theme="dark"] .simulation-placeholder,
+body[data-theme="dark"] .explainability-note,
+body[data-theme="dark"] .issue-step-card,
+body[data-theme="dark"] .layout-hero-stat,
+body[data-theme="dark"] .appliance-detail-card,
+body[data-theme="dark"] .detail-stat,
+body[data-theme="dark"] .detail-reason-item,
+body[data-theme="dark"] .list-table-row,
+body[data-theme="dark"] .appliance-watch-row {
+  background: rgba(15, 23, 42, 0.88);
+  border-color: rgba(51, 65, 85, 0.7);
+}
+
+body[data-theme="dark"] .split-bar-track {
+  background: rgba(30, 41, 59, 0.9);
+}
+
+body[data-theme="dark"] .kitchen-layout-board {
+  border-color: rgba(51, 65, 85, 0.72);
+  background:
+    linear-gradient(180deg, rgba(10, 18, 32, 0.96), rgba(15, 23, 42, 0.98)),
+    linear-gradient(to right, rgba(71, 85, 105, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(71, 85, 105, 0.14) 1px, transparent 1px),
+    #0f172a;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
+}
+
+body[data-theme="dark"] .kitchen-zone {
+  border-color: rgba(100, 116, 139, 0.5);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+body[data-theme="dark"] .kitchen-zone span {
+  background: rgba(15, 23, 42, 0.9);
+  color: #cbd5e1;
+}

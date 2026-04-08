@@ -100,7 +100,7 @@
   }
 
   function themeToggleLabel() {
-    return state.theme === "dark" ? "Light mode" : "Dark mode";
+    return state.theme === "dark" ? "&#9728; Light mode" : "&#9790; Dark mode";
   }
 
   function metricGlyph(tone) {
@@ -872,7 +872,7 @@
       '<section class="card ai-summary-card">',
       '  <div class="card-head">',
       '    <div>',
-      '      <p class="section-kicker">AI Insight (New Section)</p>',
+      '      <p class="section-kicker">AI Insight</p>',
       '      <h3>Monthly AI Summary</h3>',
       "    </div>",
       "  </div>",
