@@ -1,20 +1,28 @@
-# EnergyLens F&B AI
+# EnergyLens F&B AI React
 
-Static frontend prototype for a hackathon demo of an AI-powered restaurant sustainability assistant.
+React/Vite version of the EnergyLens F&B AI prototype.
 
-## Pages
+## Stack
 
-- `index.html` - Main Dashboard
-- `staff-insights.html` - Staff Behavior Insights
-- `food-waste.html` - Food Waste Prediction
-- `upload-reports.html` - Upload / Reports
+- React
+- React Router
+- Vite
 
 ## Run locally
 
-You can open the HTML files directly in a browser, or serve the folder locally:
-
 ```bash
-python3 -m http.server 4173
+npm install
+npm run dev
 ```
 
-Then visit `http://localhost:4173`.
+## Notes
+
+- Assets are served from `public/`.
+- Shared mock data lives in `src/data/mockData.js`.
+- Analysis helpers live in `src/utils/logic.js`.
+- Main app shell and page components live in `src/App.jsx`.
+- Routing is handled as a React SPA with the same four prototype pages:
+  - Dashboard
+  - Staff Insights
+  - Food Waste
+  - Upload / Reports

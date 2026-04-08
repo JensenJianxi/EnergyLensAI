@@ -1690,6 +1690,7 @@ body[data-theme="light"] .shell {
   justify-content: space-between;
   align-items: start;
   gap: 1.2rem;
+  min-height: 150px;
   padding: 1rem 0.2rem 0.8rem;
 }
 
@@ -1698,6 +1699,7 @@ body[data-theme="light"] .shell {
   align-items: center;
   gap: 1rem;
   min-width: 0;
+  min-height: 92px;
 }
 
 .hero-back {
@@ -1732,10 +1734,26 @@ body[data-theme="light"] .shell {
   border-radius: inherit;
 }
 
+.hero-copy {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
 .hero-copy h2 {
   margin: 0;
   font-size: clamp(1.8rem, 2.8vw, 2.4rem);
   letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hero-copy .muted-copy {
+  max-width: 46ch;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .page-hero-meta {
@@ -1788,15 +1806,15 @@ body[data-theme="light"] .shell {
 }
 
 .hero-select select {
-  min-width: 164px;
-  min-height: 48px;
-  padding: 0.72rem 0.95rem;
+  min-width: 104px;
+  min-height: 36px;
+  padding: 0.38rem 0.72rem;
   border: 1px solid var(--border-soft);
-  border-radius: 16px;
+  border-radius: 999px;
   background: rgba(255, 255, 255, 0.92);
   color: var(--text);
-  font-size: 0.98rem;
-  font-weight: 500;
+  font-size: 0.92rem;
+  font-weight: 600;
 }
 
 .page-tabs {
