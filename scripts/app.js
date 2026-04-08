@@ -677,7 +677,7 @@
     return [
       '<aside class="sidebar reference-sidebar">',
       '  <div class="sidebar-brand-card">',
-      '    <div class="brand-mark">EL</div>',
+      '    <div class="brand-mark"><img src="Logo.jpg" alt="EnergyLens F&B AI logo"></div>',
       '    <div class="sidebar-brand-copy">',
       '      <strong>EnergyLens F&amp;B AI</strong>',
       '      <span>Restaurant Sustainability Control</span>',
@@ -737,7 +737,7 @@
       "</header>",
       '<section class="page-hero-card">',
       '  <div class="page-hero-main">',
-      '    <div class="hero-logo">EL</div>',
+      '    <div class="hero-logo"><img src="Logo.jpg" alt="EnergyLens F&B AI logo"></div>',
       '    <div class="hero-copy">',
       '      <h2>' + heroTitle + "</h2>",
       '      <p class="muted-copy">' + heroSubtitle + "</p>",

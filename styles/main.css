@@ -128,6 +128,7 @@ body[data-theme="light"] .sidebar {
   place-items: center;
   width: 42px;
   height: 42px;
+  overflow: hidden;
   border-radius: 14px;
   color: var(--text);
   font-size: 0.9rem;
@@ -135,6 +136,14 @@ body[data-theme="light"] .sidebar {
   letter-spacing: 0.08em;
   background: linear-gradient(135deg, rgba(29, 158, 117, 0.25), rgba(59, 130, 246, 0.18));
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+.brand-mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
 }
 
 .brand-card h1 {
@@ -1696,11 +1705,20 @@ body[data-theme="light"] .shell {
   place-items: center;
   width: 52px;
   height: 52px;
+  overflow: hidden;
   border-radius: 999px;
   background: linear-gradient(180deg, #ff4d3d, #f33f2f);
   color: #ffffff;
   font-size: 1.45rem;
   font-weight: 700;
+}
+
+.hero-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
 }
 
 .hero-copy h2 {
