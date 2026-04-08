@@ -475,6 +475,7 @@
         ].join("");
       }).join(""),
       "  </nav>",
+      '  <button class="theme-toggle sidebar-theme-toggle" id="theme-toggle" type="button">' + themeToggleLabel() + "</button>",
       '  <div class="sidebar-auth-card">',
       '    <div class="sidebar-auth-copy">',
       '      <span>Session</span>',
@@ -511,11 +512,6 @@
     var greenScoreValue = snapshot ? snapshot.currentGreenScore : profile.greenScore;
 
     return [
-      '<header class="app-header">',
-      '  <div class="header-tools">',
-      '    <button class="theme-toggle compact-toggle" id="theme-toggle" type="button">' + themeToggleLabel() + "</button>",
-      "  </div>",
-      "</header>",
       '<section class="page-hero-card">',
       '  <div class="page-hero-main">',
       '    <div class="hero-logo"><img src="Restaurant_Logo.jpg" alt="' + profile.name + ' logo"></div>',
