@@ -1181,9 +1181,15 @@ function FoodWastePage({ restaurantId, month, item, range, onItemChange, onRange
   );
 }
 
-function UploadBox({ id, label, note, accept, onChange }) {
+function UploadBox({ id, label, note, accept, onChange, onPrototypeClick }) {
   return (
-    <label className="upload-box" htmlFor={id}>
+    <label
+      className="upload-box"
+      htmlFor={id}
+      onClick={() => {
+        onPrototypeClick(label);
+      }}
+    >
       <input
         type="file"
         id={id}
@@ -1204,6 +1210,13 @@ function UploadBox({ id, label, note, accept, onChange }) {
 
 function UploadReportsPage({ restaurantId, month, uploads, onUpload, onExportReport }) {
   const summary = logic.getUploadSummary(restaurantId, month, uploads);
+  const [prototypeMessage, setPrototypeMessage] = useState("");
+
+  function handlePrototypeClick(label) {
+    setPrototypeMessage(
+      `${label} is currently shown as a prototype flow. We will fully implement live upload, parsing, and processing if we are selected.`
+    );
+  }
 
   return (
     <>
@@ -1214,10 +1227,38 @@ function UploadReportsPage({ restaurantId, month, uploads, onUpload, onExportRep
         <span>4. Export manager report</span>
       </div>
 
+      {prototypeMessage ? (
+        <div className="prototype-note" role="status" aria-live="polite">
+          <strong>Prototype notice</strong>
+          <span>{prototypeMessage}</span>
+        </div>
+      ) : null}
+
       <div className="content-grid three-up">
-        <UploadBox id="utility-upload" label="Utility bill" note="Upload a PDF or CSV to simulate monthly electricity analysis." accept=".pdf,.csv" onChange={(files) => onUpload("Utility bill", files)} />
-        <UploadBox id="sales-upload" label="Sales CSV" note="Drop simple sales history for menu-level food waste forecasting." accept=".csv" onChange={(files) => onUpload("Sales CSV", files)} />
-        <UploadBox id="waste-upload" label="Waste log" note="Optional: add a waste log to improve the quick summary." accept=".csv,.xlsx,.txt" onChange={(files) => onUpload("Waste log", files)} />
+        <UploadBox
+          id="utility-upload"
+          label="Utility bill"
+          note="Upload a PDF or CSV to simulate monthly electricity analysis."
+          accept=".pdf,.csv"
+          onChange={(files) => onUpload("Utility bill", files)}
+          onPrototypeClick={handlePrototypeClick}
+        />
+        <UploadBox
+          id="sales-upload"
+          label="Sales CSV"
+          note="Drop simple sales history for menu-level food waste forecasting."
+          accept=".csv"
+          onChange={(files) => onUpload("Sales CSV", files)}
+          onPrototypeClick={handlePrototypeClick}
+        />
+        <UploadBox
+          id="waste-upload"
+          label="Waste log"
+          note="Optional: add a waste log to improve the quick summary."
+          accept=".csv,.xlsx,.txt"
+          onChange={(files) => onUpload("Waste log", files)}
+          onPrototypeClick={handlePrototypeClick}
+        />
       </div>
 
       <div className="content-grid two-up">
