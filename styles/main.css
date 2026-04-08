@@ -463,9 +463,10 @@ body[data-theme="light"] .alert-hero {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.36rem 0.68rem;
+  padding: 0.42rem 0.8rem;
   border-radius: 999px;
-  font-size: 0.74rem;
+  font-size: 0.76rem;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -473,21 +474,29 @@ body[data-theme="light"] .alert-hero {
 .alert-badge,
 .badge.high,
 .badge.critical {
-  border: 1px solid rgba(239, 68, 68, 0.28);
-  background: rgba(239, 68, 68, 0.14);
-  color: #fecaca;
+  border: 1px solid rgba(239, 68, 68, 0.42);
+  background: rgba(239, 68, 68, 0.22);
+  color: #fee2e2;
 }
 
 body[data-theme="light"] .alert-badge,
 body[data-theme="light"] .badge.high,
 body[data-theme="light"] .badge.critical {
+  border-color: rgba(220, 38, 38, 0.28);
+  background: rgba(254, 226, 226, 0.96);
   color: #b91c1c;
 }
 
 .badge.medium {
-  border: 1px solid rgba(245, 158, 11, 0.28);
-  background: rgba(245, 158, 11, 0.14);
-  color: #fcd34d;
+  border: 1px solid rgba(245, 158, 11, 0.42);
+  background: rgba(245, 158, 11, 0.22);
+  color: #fde68a;
+}
+
+body[data-theme="light"] .badge.medium {
+  border-color: rgba(217, 119, 6, 0.28);
+  background: rgba(254, 243, 199, 0.98);
+  color: #b45309;
 }
 
 .badge.low {
@@ -497,9 +506,15 @@ body[data-theme="light"] .badge.critical {
 }
 
 .badge.normal {
-  border: 1px solid rgba(59, 130, 246, 0.22);
-  background: rgba(59, 130, 246, 0.1);
-  color: #bfdbfe;
+  border: 1px solid rgba(59, 130, 246, 0.38);
+  background: rgba(59, 130, 246, 0.18);
+  color: #dbeafe;
+}
+
+body[data-theme="light"] .badge.normal {
+  border-color: rgba(37, 99, 235, 0.24);
+  background: rgba(219, 234, 254, 0.98);
+  color: #1d4ed8;
 }
 
 .alert-pill {
