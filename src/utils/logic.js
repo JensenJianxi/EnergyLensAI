@@ -377,7 +377,7 @@ function buildManagerReport(restaurantId, month, uploads) {
   const summary = getUploadSummary(restaurantId, month, uploads);
 
   return [
-    "EnergyLens F&B AI ESG Passport Report",
+    "EnergyLens ESG Passport Report",
     "",
     `Restaurant: ${profile.name} - ${profile.location}`,
     `Reporting month: ${month}`,

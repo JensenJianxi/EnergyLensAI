@@ -1,6 +1,6 @@
-# EnergyLens F&B AI
+# EnergyLens
 
-EnergyLens F&B AI is a frontend prototype for a restaurant sustainability assistant.  
+EnergyLens is a frontend prototype for a restaurant sustainability assistant.  
 It helps restaurant managers spot energy waste, understand staff behavior, predict food waste, and simulate the impact of recommended actions.
 
 This project is built as a React + Vite demo app for hackathon presentation use.  

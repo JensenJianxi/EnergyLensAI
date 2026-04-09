@@ -602,7 +602,7 @@ function buildPassportModel(profile, twin) {
     bankReady: passportScore >= 85,
     liveCards: [
       { label: "Live ESG score", value: `${passportScore}/100`, note: "Continuously refreshed from current operating signals." },
-      { label: "Passport status", value: rating.label, note: "Verified by CarbonTwin AI with this month's operating model." },
+      { label: "Passport status", value: rating.label, note: "Verified by EnergyLens with this month's operating model." },
       { label: "Loan readiness", value: passportScore >= 85 ? "Eligible" : "In progress", note: passportScore >= 85 ? "Ready for green financing discussion." : `${Math.max(1, 85 - passportScore)} more points to unlock better financing.` }
     ],
     badges: [
@@ -903,10 +903,10 @@ function Sidebar({ page, theme, loggedIn, onToggleTheme, onToggleAuth }) {
     <aside className="sidebar reference-sidebar">
       <div className="sidebar-brand-card">
         <div className="brand-mark">
-          <img src="/Logo.jpg" alt="EnergyLens F&B AI logo" />
+          <img src="/Logo.jpg" alt="EnergyLens logo" />
         </div>
         <div className="sidebar-brand-copy">
-          <strong>EnergyLens F&amp;B AI</strong>
+          <strong>EnergyLens</strong>
           <span>Restaurant Sustainability Control</span>
         </div>
       </div>
@@ -1680,7 +1680,7 @@ function UploadReportsPage({ profile, restaurantId, month, uploads, onUpload, on
           <button className="primary-button passport-report-button passport-download-button" type="button" onClick={onExportReport}>
             {icons.download} Download Bank-Ready ESG Report
           </button>
-          <p className="muted-copy">Verified by CarbonTwin AI for Green Loan Applications.</p>
+          <p className="muted-copy">Verified by EnergyLens for Green Loan Applications.</p>
         </div>
 
         <div className="passport-hero-top">
