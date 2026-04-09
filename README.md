@@ -24,7 +24,8 @@ It is designed for demos, pitch presentations, internal product previews, and UI
 - Restaurant appliance layout with clickable device status
 - Staff behavior insights by team and shift
 - Food waste prediction and prep recommendation
-- Upload and reports flow with mock file handling
+- Sustainability Tycoon prediction lab with what-if controls and 12-month simulation
+- ESG Passport Hub with badges, score cards, and bank-ready report flow
 - Light mode and dark mode
 - Persistent UI state using local storage
 
@@ -62,15 +63,27 @@ Shows menu demand forecasting:
 - suggested prep quantity
 - waste risk
 
-### 4. Upload / Reports
+### 4. Prediction Lab
+
+Lets the user test sustainability decisions in a digital twin style view:
+
+- operation toggles
+- strategy sliders
+- investment buttons
+- live gauges
+- 12-month projection chart
+
+### 5. ESG Passport Hub
 
 Simulates manager workflow:
 
 - upload utility bill
 - upload sales CSV
 - upload waste log
+- view ESG passport score and rating
+- unlock badge-style proof points
 - view uploaded files
-- export a manager summary
+- export a bank-ready ESG summary
 
 ## Tech Stack
 
@@ -170,12 +183,20 @@ npm run preview
 2. Switch between `Last 7 days` and `Last 30 days`
 3. Review forecast summary and prep recommendation
 
-### Upload / Reports
+### Prediction Lab
+
+1. Adjust the what-if controls on the left
+2. Watch the live gauges react instantly
+3. Click `RUN 12-MONTH SIMULATION`
+4. Review the projected ESG, profit, and carbon trajectory
+
+### ESG Passport Hub
 
 1. Click an upload card
 2. Choose any file locally
 3. See it appear in the uploaded files list
-4. Click export to generate a text report
+4. Review the ESG passport score, badges, and live proof cards
+5. Click export to generate a text report
 
 ## Demo Notes
 
@@ -200,8 +221,9 @@ npm run preview
 3. Explain the AI reasoning and estimated impact
 4. Move to Staff Insights to show which team drives the issue
 5. Move to Food Waste to show prep prediction
-6. Move to Upload / Reports to show manager workflow
-7. Use `Simulate Impact` to close with savings, carbon reduction, and green score improvement
+6. Move to Prediction Lab to show the digital twin and 12-month projection
+7. Move to ESG Passport Hub to show proof, financing readiness, and manager workflow
+8. Use `Simulate Impact` or the prediction page to close with savings, carbon reduction, and ESG score improvement
 
 ## Git Notes
 

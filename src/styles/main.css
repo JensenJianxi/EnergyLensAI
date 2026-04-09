@@ -3242,3 +3242,579 @@ body[data-theme="dark"] .kitchen-zone span {
     grid-template-columns: 1fr;
   }
 }
+
+.page-tabs {
+  flex-wrap: wrap;
+}
+
+.bar-chart {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.bar-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(42px, 1fr));
+  gap: 0.8rem;
+  align-items: end;
+  min-height: 220px;
+}
+
+.bar-chart-column {
+  display: grid;
+  gap: 0.45rem;
+  justify-items: center;
+  align-content: end;
+}
+
+.bar-chart-value,
+.bar-chart-label {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+.bar-chart-track {
+  display: flex;
+  align-items: end;
+  width: 100%;
+  max-width: 52px;
+  height: 150px;
+  padding: 0.2rem;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.14);
+  overflow: hidden;
+}
+
+.bar-chart-fill {
+  width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(29, 158, 117, 0.84), rgba(29, 158, 117, 0.32));
+}
+
+.bar-chart-grid.tone-amber .bar-chart-fill {
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.92), rgba(245, 158, 11, 0.28));
+}
+
+.bar-chart-grid.tone-cyan .bar-chart-fill {
+  background: linear-gradient(180deg, rgba(59, 130, 246, 0.92), rgba(59, 130, 246, 0.26));
+}
+
+.tycoon-header-card,
+.passport-hero-card {
+  display: grid;
+  gap: 1.2rem;
+}
+
+.tycoon-header-copy,
+.passport-hero-copy {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.tycoon-header-meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.tycoon-meta-item,
+.passport-live-card {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.95rem 1rem;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.tycoon-meta-item span,
+.passport-live-card span {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+.prediction-grid {
+  display: grid;
+  grid-template-columns: minmax(300px, 0.86fr) minmax(0, 1.14fr);
+  gap: 1rem;
+}
+
+.control-group {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.tycoon-controls-card,
+.tycoon-output-card {
+  display: grid;
+  gap: 1rem;
+}
+
+.control-toggle,
+.slider-control,
+.investment-button,
+.passport-badge-card,
+.passport-social-card,
+.simulation-hook-card,
+.tycoon-footnote {
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.control-toggle {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.95rem 1rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.control-toggle-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+}
+
+.control-switch {
+  position: relative;
+  width: 46px;
+  height: 26px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.26);
+  transition: background 180ms ease;
+}
+
+.control-switch i {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #ffffff;
+  transition: transform 180ms ease;
+}
+
+.control-switch.active {
+  background: rgba(29, 158, 117, 0.86);
+}
+
+.control-switch.active i {
+  transform: translateX(20px);
+}
+
+.control-toggle.active {
+  border-color: rgba(29, 158, 117, 0.32);
+  box-shadow: 0 12px 24px rgba(29, 158, 117, 0.08);
+}
+
+.slider-control {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.95rem 1rem;
+}
+
+.slider-control-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8rem;
+  align-items: center;
+}
+
+.slider-control input[type="range"] {
+  width: 100%;
+  accent-color: var(--green);
+}
+
+.investment-stack {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.investment-button {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8rem;
+  align-items: center;
+  padding: 0.95rem 1rem;
+  cursor: pointer;
+  color: var(--text);
+}
+
+.investment-button span {
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+}
+
+.investment-button.active {
+  border-color: rgba(29, 158, 117, 0.34);
+  background: linear-gradient(180deg, rgba(29, 158, 117, 0.14), rgba(59, 130, 246, 0.06));
+}
+
+.gauge-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.gauge-card {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.semi-gauge {
+  position: relative;
+  height: 132px;
+  overflow: hidden;
+}
+
+.semi-gauge-arc {
+  position: absolute;
+  inset: 0;
+  border-radius: 160px 160px 0 0;
+}
+
+.semi-gauge::after {
+  content: "";
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 0;
+  height: 88px;
+  border-radius: 120px 120px 0 0;
+  background: var(--panel);
+}
+
+.semi-gauge-center {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 0.15rem;
+  justify-items: center;
+  z-index: 1;
+}
+
+.semi-gauge-center strong,
+.planet-gauge-copy strong,
+.loyalty-gauge strong {
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+
+.semi-gauge-center span,
+.planet-gauge-copy span,
+.loyalty-gauge span {
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+}
+
+.planet-gauge {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 0.9rem;
+  align-items: end;
+  min-height: 132px;
+}
+
+.planet-gauge-track {
+  display: flex;
+  align-items: end;
+  width: 22px;
+  height: 132px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.16);
+  overflow: hidden;
+}
+
+.planet-gauge-fill {
+  width: 100%;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(239, 68, 68, 0.92), rgba(245, 158, 11, 0.68), rgba(34, 197, 94, 0.92));
+}
+
+.planet-gauge-copy,
+.loyalty-gauge {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.loyalty-gauge {
+  justify-items: center;
+  align-content: center;
+  min-height: 132px;
+}
+
+.loyalty-heart {
+  font-size: 3.4rem;
+  line-height: 1;
+  background: linear-gradient(180deg, #ef4444 0 var(--heart-fill), rgba(148, 163, 184, 0.18) var(--heart-fill) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.simulation-hook-card {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem 1.05rem;
+}
+
+.tycoon-run-button,
+.passport-report-button {
+  padding: 0.9rem 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.projection-placeholder,
+.tycoon-footnote {
+  padding: 1rem 1.05rem;
+}
+
+.projection-placeholder {
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+}
+
+.projection-chart-wrap {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.projection-chart {
+  width: 100%;
+  height: auto;
+}
+
+.projection-line {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.projection-line.esg {
+  stroke: #22c55e;
+}
+
+.projection-line.profit {
+  stroke: #3b82f6;
+}
+
+.projection-line.carbon {
+  stroke: #ef4444;
+  stroke-dasharray: 12 10;
+}
+
+.projection-milestone-line {
+  stroke: rgba(245, 158, 11, 0.9);
+  stroke-width: 2;
+  stroke-dasharray: 6 6;
+}
+
+.projection-axis-label {
+  fill: var(--text-secondary);
+  font-size: 12px;
+}
+
+.projection-milestone-badge {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.78rem;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.12);
+  color: var(--text);
+  border: 1px solid rgba(245, 158, 11, 0.24);
+}
+
+.projection-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  color: var(--text-secondary);
+}
+
+.legend-dot.esg {
+  background: #22c55e;
+}
+
+.legend-dot.profit {
+  background: #3b82f6;
+}
+
+.legend-dot.carbon {
+  background: #ef4444;
+}
+
+.passport-hero-top {
+  display: grid;
+  grid-template-columns: auto minmax(240px, 0.8fr) minmax(0, 1.2fr);
+  gap: 1rem;
+  align-items: center;
+}
+
+.passport-score-gauge {
+  --passport-ring: #94a3b8;
+  display: grid;
+  place-items: center;
+  width: 180px;
+  height: 180px;
+  padding: 14px;
+  border-radius: 999px;
+  box-shadow: var(--shadow-soft);
+}
+
+.passport-score-gauge.gold {
+  --passport-ring: #f59e0b;
+}
+
+.passport-score-gauge.silver {
+  --passport-ring: #94a3b8;
+}
+
+.passport-score-gauge.bronze {
+  --passport-ring: #b45309;
+}
+
+.passport-score-inner {
+  display: grid;
+  gap: 0.2rem;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 1rem;
+  border-radius: 999px;
+  background: var(--panel);
+}
+
+.passport-score-inner strong {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.passport-score-inner span {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.passport-live-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.passport-badge-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.passport-badge-card {
+  display: grid;
+  gap: 0.28rem;
+  padding: 1rem;
+}
+
+.passport-badge-card.active {
+  border-color: rgba(245, 158, 11, 0.28);
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.12), rgba(255, 255, 255, 0.04));
+  box-shadow: 0 14px 24px rgba(245, 158, 11, 0.1);
+}
+
+.passport-badge-card.locked {
+  opacity: 0.82;
+}
+
+.passport-badge-card span {
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+}
+
+.passport-action-strip {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+}
+
+.passport-social-card {
+  display: grid;
+  gap: 0.24rem;
+  padding: 1rem;
+  min-width: 280px;
+}
+
+.passport-social-card span {
+  color: var(--text-secondary);
+}
+
+@media (max-width: 1200px) {
+  .prediction-grid,
+  .passport-hero-top {
+    grid-template-columns: 1fr;
+  }
+
+  .passport-live-card-grid,
+  .passport-badge-gallery,
+  .gauge-grid,
+  .tycoon-header-meta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .passport-action-strip,
+  .simulation-hook-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 820px) {
+  .passport-live-card-grid,
+  .passport-badge-gallery,
+  .gauge-grid,
+  .tycoon-header-meta {
+    grid-template-columns: 1fr;
+  }
+}
+
+body[data-theme="light"] .control-toggle,
+body[data-theme="light"] .slider-control,
+body[data-theme="light"] .investment-button,
+body[data-theme="light"] .passport-badge-card,
+body[data-theme="light"] .passport-social-card,
+body[data-theme="light"] .simulation-hook-card,
+body[data-theme="light"] .tycoon-footnote,
+body[data-theme="light"] .tycoon-meta-item,
+body[data-theme="light"] .passport-live-card,
+body[data-theme="light"] .gauge-card {
+  background: linear-gradient(180deg, #ffffff, #f8fbff);
+  box-shadow: 0 12px 24px rgba(148, 163, 184, 0.08);
+}
+
+body[data-theme="dark"] .control-toggle,
+body[data-theme="dark"] .slider-control,
+body[data-theme="dark"] .investment-button,
+body[data-theme="dark"] .passport-badge-card,
+body[data-theme="dark"] .passport-social-card,
+body[data-theme="dark"] .simulation-hook-card,
+body[data-theme="dark"] .tycoon-footnote,
+body[data-theme="dark"] .tycoon-meta-item,
+body[data-theme="dark"] .passport-live-card,
+body[data-theme="dark"] .gauge-card,
+body[data-theme="dark"] .passport-score-inner {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.98), rgba(17, 24, 39, 0.98));
+}

@@ -13,8 +13,27 @@ const icons = {
   chef: "\u{1F468}\u200D\u{1F373}",
   alert: "\u{1F6A8}",
   play: "\u25B6",
-  trophy: "\u{1F3C6}"
+  trophy: "\u{1F3C6}",
+  heart: "\u2764",
+  globe: "\u{1F310}",
+  medal: "\u{1F948}",
+  rocket: "\u{1F680}",
+  document: "\u{1F4C4}",
+  silver: "\u{1F948}",
+  gold: "\u{1F3C6}"
 };
+
+function defaultTwinSettings() {
+  return {
+    shiftPrepTime: false,
+    automateOffHourPower: true,
+    biodegradablePackaging: false,
+    supplierLocalism: 60,
+    acSetPoint: 22,
+    solarArray: false,
+    upgradeChiller: false
+  };
+}
 
 const kitchenLayoutPresets = {
   "minato-yakitori": {
@@ -151,6 +170,8 @@ function loadState() {
     range: 30,
     theme: "light",
     loggedIn: true,
+    twinSettings: defaultTwinSettings(),
+    twinSimulationRan: false,
     selectedApplianceId: null,
     showSimulation: false,
     uploads: defaultUploadsState()
@@ -167,6 +188,11 @@ function loadState() {
       range: stored.range === 7 ? 7 : 30,
       theme: stored.theme === "dark" ? "dark" : "light",
       loggedIn: stored.loggedIn !== false,
+      twinSettings: {
+        ...defaultTwinSettings(),
+        ...(stored.twinSettings || {})
+      },
+      twinSimulationRan: stored.twinSimulationRan === true,
       selectedApplianceId: stored.selectedApplianceId || null,
       showSimulation: stored.showSimulation === true,
       uploads: Object.assign(fallback.uploads, stored.uploads || {})
@@ -191,8 +217,12 @@ function pageMeta(page) {
       description: "Forecast demand and tighten prep before waste happens."
     },
     uploads: {
-      title: "Upload & Reports",
-      description: "Simulate the manager workflow from upload to a quick summary."
+      title: "ESG Passport Hub",
+      description: "Turn sustainability performance into a bank-ready ESG story with badges, proof, and report exports."
+    },
+    prediction: {
+      title: "Sustainability Tycoon",
+      description: "Test what-if operating changes and preview a 12-month digital twin simulation."
     }
   };
 
@@ -208,6 +238,12 @@ function routeToPage(pathname) {
   }
   if (pathname === "/upload-reports") {
     return "uploads";
+  }
+  if (pathname === "/esg-passport-hub") {
+    return "uploads";
+  }
+  if (pathname === "/prediction-lab") {
+    return "prediction";
   }
   return "dashboard";
 }
@@ -281,8 +317,8 @@ function dashboardScenario(profile) {
 
   return {
     topAlert,
-    currentGreenScore: Math.max(54, profile.greenScore - 12),
-    projectedGreenScore: profile.greenScore,
+    currentGreenScore: Math.max(72, profile.greenScore),
+    projectedGreenScore: Math.min(96, Math.max(72, profile.greenScore) + 8),
     simulatedSavings: Math.round(profile.potentialSavings * 0.91),
     simulatedCarbonKg: Math.max(18, Math.round(profile.carbonEstimate * 1000 * 0.0705)),
     aiInsightCopy: "This month, most energy waste comes from after-hours AC usage and closing shift behavior. Food waste is driven by over-preparation of pastry items.",
@@ -428,9 +464,341 @@ function pageTitle(page, profile) {
     return "EnergyLens | Food Waste Prediction";
   }
   if (page === "uploads") {
-    return "EnergyLens | Upload & Reports";
+    return "EnergyLens | ESG Passport Hub";
+  }
+  if (page === "prediction") {
+    return "EnergyLens | Sustainability Tycoon";
   }
   return `EnergyLens | ${profile.name}`;
+}
+
+function clampMetric(value, min, max) {
+  return Math.min(Math.max(value, min), max);
+}
+
+function getEsgTier(score) {
+  if (score >= 85) {
+    return { label: "GOLD", icon: icons.gold, tone: "gold" };
+  }
+  if (score >= 70) {
+    return { label: "SILVER", icon: icons.silver, tone: "silver" };
+  }
+  return { label: "BRONZE", icon: icons.medal, tone: "bronze" };
+}
+
+function buildDigitalTwin(profile, settings) {
+  const baseScore = Math.max(72, profile.greenScore);
+  let esgScore = baseScore;
+  let profitMargin = 4.8;
+  let carbonDelta = -9.4;
+  let loyalty = 8;
+  let monthlySavings = profile.potentialSavings;
+
+  if (settings.shiftPrepTime) {
+    esgScore += 4;
+    profitMargin += 1.8;
+    carbonDelta -= 4.8;
+    loyalty += 1.5;
+    monthlySavings += 78;
+  }
+
+  if (settings.automateOffHourPower) {
+    esgScore += 6;
+    profitMargin += 2.4;
+    carbonDelta -= 10.6;
+    loyalty += 2.4;
+    monthlySavings += 96;
+  }
+
+  if (settings.biodegradablePackaging) {
+    esgScore += 5;
+    profitMargin -= 0.9;
+    carbonDelta -= 6.4;
+    loyalty += 5.5;
+  }
+
+  const localismDelta = settings.supplierLocalism - 60;
+  esgScore += localismDelta * 0.12;
+  profitMargin -= Math.max(0, localismDelta) * 0.025;
+  carbonDelta -= localismDelta * 0.23;
+  loyalty += localismDelta * 0.07;
+
+  const acDelta = settings.acSetPoint - 22;
+  esgScore += acDelta * 0.8;
+  profitMargin += acDelta * 0.6;
+  carbonDelta -= acDelta * 2.2;
+  loyalty += acDelta <= 2 ? acDelta * 0.5 : 1 - ((acDelta - 2) * 0.4);
+  monthlySavings += Math.max(0, acDelta) * 30;
+
+  if (settings.solarArray) {
+    esgScore += 8;
+    profitMargin += 3.8;
+    carbonDelta -= 14.5;
+    loyalty += 3.2;
+    monthlySavings += 145;
+  }
+
+  if (settings.upgradeChiller) {
+    esgScore += 5;
+    profitMargin += 1.6;
+    carbonDelta -= 7.2;
+    loyalty += 1.8;
+    monthlySavings += 64;
+  }
+
+  const liveEsgScore = clampMetric(Math.round(esgScore), 58, 96);
+  const liveTier = getEsgTier(liveEsgScore);
+  const nextMilestoneDelta = Math.max(0, 85 - liveEsgScore);
+  const profitGaugeValue = clampMetric(Number(profitMargin.toFixed(1)), -15, 20);
+  const planetGaugeValue = clampMetric(Number(carbonDelta.toFixed(1)), -50, 30);
+  const loyaltyGaugeValue = clampMetric(Math.round(loyalty), 0, 100);
+  const currentSavings = Math.round(monthlySavings);
+
+  const profitLine = [];
+  const esgLine = [];
+  const carbonLine = [];
+
+  for (let index = 0; index < 12; index += 1) {
+    const progress = index / 11;
+    const seasonalWave = [0, 0.8, 0.4, 1.1, 0.2, 1.4, 0.7, 1.8, 1.2, 2.4, 1.6, 2.9][index];
+    const carbonWave = [0, -0.6, -0.8, -1.2, -1.6, -2.1, -2.8, -3.2, -3.9, -4.6, -5.1, -5.7][index];
+
+    profitLine.push(Number((58 + (profitGaugeValue * 1.1 * progress) + seasonalWave).toFixed(1)));
+    esgLine.push(Math.round(baseScore + ((liveEsgScore - baseScore + 7) * progress)));
+    carbonLine.push(Number((72 + (planetGaugeValue * 0.75 * progress) + carbonWave).toFixed(1)));
+  }
+
+  const milestoneMonth = esgLine.findIndex((score) => score >= 85);
+
+  return {
+    baseScore,
+    liveEsgScore,
+    liveTier,
+    nextMilestoneDelta,
+    profitGaugeValue,
+    planetGaugeValue,
+    loyaltyGaugeValue,
+    currentSavings,
+      monthlyProjection: {
+        labels: ["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10", "M11", "M12"],
+        profit: profitLine,
+        esg: esgLine,
+        carbon: carbonLine,
+        milestoneMonth: milestoneMonth >= 0 ? milestoneMonth : 5
+      }
+  };
+}
+
+function buildPassportModel(profile, twin) {
+  const passportScore = clampMetric(Math.round((profile.greenScore * 0.45) + (twin.liveEsgScore * 0.55)), 60, 96);
+  const rating = getEsgTier(passportScore);
+
+  return {
+    score: passportScore,
+    rating,
+    scoreDelta: Math.max(4, passportScore - 64),
+    pointsToGold: Math.max(0, 85 - passportScore),
+    bankReady: passportScore >= 85,
+    liveCards: [
+      { label: "Live ESG score", value: `${passportScore}/100`, note: "Continuously refreshed from current operating signals." },
+      { label: "Passport status", value: rating.label, note: "Verified by CarbonTwin AI with this month's operating model." },
+      { label: "Loan readiness", value: passportScore >= 85 ? "Eligible" : "In progress", note: passportScore >= 85 ? "Ready for green financing discussion." : `${Math.max(1, 85 - passportScore)} more points to unlock better financing.` }
+    ],
+    badges: [
+      {
+        title: "Zero-Waste Hero",
+        active: true,
+        note: "Glowing / Active"
+      },
+      {
+        title: "Energy Efficient '26",
+        active: twin.profitGaugeValue > 7,
+        note: twin.profitGaugeValue > 7 ? "Glowing / Active" : "Nearly unlocked"
+      },
+      {
+        title: "Supply Chain Leader",
+        active: twin.liveEsgScore >= 84,
+        note: twin.liveEsgScore >= 84 ? "Glowing / Active" : "Lock this by switching to 80% local suppliers"
+      }
+    ]
+  };
+}
+
+function buildWasteBars(forecast) {
+  return forecast.series.map((value, index) => ({
+    label: `${index + 1}`,
+    value: Number(Math.max(0.2, ((forecast.defaultPrep - value) * forecast.wasteKgPerUnit)).toFixed(1))
+  }));
+}
+
+function buildSummaryTrend(summary, passportScore) {
+  return [
+    { label: "Alerts", value: summary.alertsDetected * 12 },
+    { label: "Actions", value: summary.highPriorityRecommendations * 18 },
+    { label: "ESG", value: passportScore },
+    { label: "CO2", value: summary.carbonReductionPct * 2 }
+  ];
+}
+
+function BarChart({ bars, tone = "green", footerLeft, footerRight, valueSuffix = "" }) {
+  const maxValue = Math.max(...bars.map((bar) => bar.value), 1);
+
+  return (
+    <div className="bar-chart">
+      <div className={`bar-chart-grid tone-${tone}`}>
+        {bars.map((bar) => {
+          const height = Math.max(10, (bar.value / maxValue) * 100);
+          return (
+            <div key={bar.label} className="bar-chart-column">
+              <span className="bar-chart-value">
+                {bar.value}
+                {valueSuffix}
+              </span>
+              <div className="bar-chart-track">
+                <div className="bar-chart-fill" style={{ height: `${height}%` }}></div>
+              </div>
+              <span className="bar-chart-label">{bar.label}</span>
+            </div>
+          );
+        })}
+      </div>
+      <div className="chart-footer">
+        <span>{footerLeft}</span>
+        <span>{footerRight}</span>
+      </div>
+    </div>
+  );
+}
+
+function CircleScoreGauge({ score, rating }) {
+  const degrees = (score / 100) * 360;
+  return (
+    <div className={`passport-score-gauge ${rating.tone}`} style={{ background: `conic-gradient(var(--passport-ring) 0deg ${degrees}deg, rgba(148, 163, 184, 0.16) ${degrees}deg 360deg)` }}>
+      <div className="passport-score-inner">
+        <strong>{score}/100</strong>
+        <span>{rating.label} RATING {rating.icon}</span>
+      </div>
+    </div>
+  );
+}
+
+function ProfitGauge({ value }) {
+  const percent = ((value + 15) / 35) * 180;
+  return (
+    <div className="gauge-card">
+      <p className="section-kicker">Profit Gauge</p>
+      <div className="semi-gauge">
+        <div className="semi-gauge-arc" style={{ background: `conic-gradient(from 180deg, #ef4444 0deg, #f59e0b 70deg, #22c55e ${percent}deg, rgba(148, 163, 184, 0.18) ${percent}deg 180deg, transparent 180deg)` }}></div>
+        <div className="semi-gauge-center">
+          <strong>{value > 0 ? "+" : ""}{value}%</strong>
+          <span>Monthly margin</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PlanetGauge({ value }) {
+  const normalized = clampMetric(((30 - value) / 80) * 100, 0, 100);
+  return (
+    <div className="gauge-card">
+      <p className="section-kicker">Planet Gauge</p>
+      <div className="planet-gauge">
+        <div className="planet-gauge-track">
+          <div className="planet-gauge-fill" style={{ height: `${normalized}%` }}></div>
+        </div>
+        <div className="planet-gauge-copy">
+          <strong>{value > 0 ? "+" : ""}{value}%</strong>
+          <span>Carbon spike</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function LoyaltyGauge({ value }) {
+  return (
+    <div className="gauge-card">
+      <p className="section-kicker">Customer Loyalty</p>
+      <div className="loyalty-gauge">
+        <div className="loyalty-heart" style={{ ["--heart-fill"]: `${value}%` }}>
+          {icons.heart}
+        </div>
+        <strong>+{value}%</strong>
+        <span>'Green' affinity</span>
+      </div>
+    </div>
+  );
+}
+
+function ProjectionChart({ projection }) {
+  const width = 760;
+  const height = 300;
+  const padding = 30;
+  const allValues = [...projection.profit, ...projection.esg, ...projection.carbon];
+  const min = Math.min(...allValues);
+  const max = Math.max(...allValues);
+  const range = max - min || 1;
+
+  function buildPoints(series) {
+    return series.map((value, index) => {
+      const x = padding + (index * (width - (padding * 2)) / Math.max(series.length - 1, 1));
+      const y = height - padding - (((value - min) / range) * (height - (padding * 2)));
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(" ");
+  }
+
+  const milestoneX = padding + (projection.milestoneMonth * (width - (padding * 2)) / Math.max(projection.labels.length - 1, 1));
+
+  return (
+    <div className="projection-chart-wrap">
+      <svg className="projection-chart" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="12-month business projection">
+        <line className="projection-milestone-line" x1={milestoneX} x2={milestoneX} y1={padding * 0.4} y2={height - padding} />
+        <polyline className="projection-line esg" points={buildPoints(projection.esg)} />
+        <polyline className="projection-line profit" points={buildPoints(projection.profit)} />
+        <polyline className="projection-line carbon" points={buildPoints(projection.carbon)} />
+        {projection.labels.map((label, index) => {
+          const x = padding + (index * (width - (padding * 2)) / Math.max(projection.labels.length - 1, 1));
+          return <text key={label} className="projection-axis-label" x={x} y={height - 6} textAnchor="middle">{label}</text>;
+        })}
+      </svg>
+      <div className="projection-milestone-badge">
+        {icons.gold} 85+ Score: Green Loan Approved
+      </div>
+      <div className="projection-legend">
+        <span><i className="legend-dot esg"></i> ESG Score</span>
+        <span><i className="legend-dot profit"></i> Operating Profit</span>
+        <span><i className="legend-dot carbon dashed"></i> Carbon Footprint</span>
+      </div>
+    </div>
+  );
+}
+
+function ToggleControl({ label, checked, hint, onChange }) {
+  return (
+    <button type="button" className={`control-toggle${checked ? " active" : ""}`} onClick={() => onChange(!checked)}>
+      <div className="control-toggle-head">
+        <strong>{label}</strong>
+        <span className={`control-switch${checked ? " active" : ""}`}>
+          <i></i>
+        </span>
+      </div>
+      <p className="muted-copy">{hint}</p>
+    </button>
+  );
+}
+
+function SliderControl({ label, value, min, max, suffix = "", hint, onChange }) {
+  return (
+    <label className="slider-control">
+      <div className="slider-control-head">
+        <strong>{label}</strong>
+        <span>{value}{suffix}</span>
+      </div>
+      <input type="range" min={min} max={max} value={value} onChange={(event) => onChange(Number(event.target.value))} />
+      <p className="muted-copy">{hint}</p>
+    </label>
+  );
 }
 
 function Card({ title, subtitle = "Live view", className = "", children }) {
@@ -526,7 +894,8 @@ function Sidebar({ page, theme, loggedIn, onToggleTheme, onToggleAuth }) {
     { id: "dashboard", label: "Main Dashboard", href: "/" },
     { id: "staff", label: "Staff Insights", href: "/staff-insights" },
     { id: "food", label: "Food Waste", href: "/food-waste" },
-    { id: "uploads", label: "Upload / Reports", href: "/upload-reports" }
+    { id: "prediction", label: "Prediction Lab", href: "/prediction-lab" },
+    { id: "uploads", label: "ESG Passport Hub", href: "/esg-passport-hub" }
   ];
 
   return (
@@ -577,7 +946,8 @@ function PageTabs() {
     { label: "Overview", href: "/" },
     { label: "Staff Insights", href: "/staff-insights" },
     { label: "Food Waste", href: "/food-waste" },
-    { label: "Reports", href: "/upload-reports" }
+    { label: "Prediction Lab", href: "/prediction-lab" },
+    { label: "ESG Passport Hub", href: "/esg-passport-hub" }
   ];
 
   return (
@@ -596,7 +966,7 @@ function PageHero({ page, profile, month, onMonthChange }) {
   const snapshot = page === "dashboard" ? dashboardScenario(profile) : null;
   const heroTitle = page === "dashboard" ? profile.name : meta.title;
   const heroSubtitle = page === "dashboard" ? `${profile.location} / ${profile.descriptor}` : meta.description;
-  const greenScoreValue = snapshot ? snapshot.currentGreenScore : profile.greenScore;
+  const esgScoreValue = snapshot ? snapshot.currentGreenScore : profile.greenScore;
 
   return (
     <section className="page-hero-card">
@@ -625,8 +995,8 @@ function PageHero({ page, profile, month, onMonthChange }) {
           </select>
         </label>
         <div className="hero-meta-item hero-meta-metric">
-          <span>Green score</span>
-          <strong>{greenScoreValue}/100</strong>
+          <span>ESG score</span>
+          <strong>{esgScoreValue}/100</strong>
         </div>
       </div>
     </section>
@@ -667,7 +1037,7 @@ function AISummaryCard({ profile, showSimulation, onToggleSimulation }) {
                 {icons.leaf} Reduce {snapshot.simulatedCarbonKg} kg CO<sub>2</sub>
               </strong>
               <strong>
-                {icons.trophy} Green Score: {snapshot.currentGreenScore} -&gt; {snapshot.projectedGreenScore}
+                {icons.trophy} ESG Score: {snapshot.currentGreenScore} -&gt; {snapshot.projectedGreenScore}
               </strong>
             </div>
           ) : (
@@ -978,6 +1348,8 @@ function DashboardPage({ profile, showSimulation, onToggleSimulation, selectedAp
   return (
     <>
       <div className="dashboard-overview-stack">
+        <AISummaryCard profile={profile} showSimulation={showSimulation} onToggleSimulation={onToggleSimulation} />
+
         <div className="dashboard-metric-grid">
           <MetricCard label={`${icons.money} Savings`} value={logic.formatCurrency(profile.potentialSavings)} note="Top actions ranked by cost & carbon impact." tone="savings" extraClass="primary-metric" />
           <MetricCard label={`${icons.leaf} Carbon`} value={<CarbonValue tons={profile.carbonEstimate} />} note="Estimated monthly carbon footprint." tone="carbon" extraClass="primary-metric" />
@@ -986,11 +1358,10 @@ function DashboardPage({ profile, showSimulation, onToggleSimulation, selectedAp
 
         <div className="dashboard-secondary-grid">
           <SecondaryStat label="Predicted food waste" value={logic.formatKg(profile.foodWaste)} note={snapshot.foodWasteDriver} tone="waste" />
-          <SecondaryStat label="Current green score" value={`${snapshot.currentGreenScore}/100`} note="Before recommendation rollout" tone="score" />
+          <SecondaryStat label="Current ESG score" value={`${snapshot.currentGreenScore}/100`} note="Before recommendation rollout" tone="score" />
           <SecondaryStat label="AI update" value={data.currentDateLabel} note="Live prototype snapshot" tone="mini" />
         </div>
 
-        <AISummaryCard profile={profile} showSimulation={showSimulation} onToggleSimulation={onToggleSimulation} />
         <AlertHero profile={profile} />
         <KitchenLayoutPanel profile={profile} selectedApplianceId={selectedApplianceId} onSelectAppliance={onSelectAppliance} />
       </div>
@@ -1105,6 +1476,7 @@ function StaffInsightsPage({ restaurantId, month, shift, onShiftChange }) {
 
 function FoodWastePage({ restaurantId, month, item, range, onItemChange, onRangeChange }) {
   const forecast = logic.getFoodForecast(restaurantId, item, month, range);
+  const wasteBars = buildWasteBars(forecast);
 
   return (
     <>
@@ -1141,11 +1513,8 @@ function FoodWastePage({ restaurantId, month, item, range, onItemChange, onRange
       </div>
 
       <div className="content-grid two-up">
-        <Card title="Sales Trend" subtitle="Historical demand">
-          <div className="chart-wrap">
-            <LineChart values={forecast.series} strokeClass="cyan" />
-            <div className="chart-footer"><span>{range}-day trend</span><span>{item}</span></div>
-          </div>
+        <Card title="Food Wastage Trend" subtitle="Projected avoidable waste">
+          <BarChart bars={wasteBars} tone="amber" footerLeft={`${range}-day wastage view`} footerRight={item} valueSuffix="kg" />
         </Card>
 
         <Card title="Prep Recommendation" subtitle="Suggested action">
@@ -1181,6 +1550,130 @@ function FoodWastePage({ restaurantId, month, item, range, onItemChange, onRange
   );
 }
 
+function PredictionPage({ profile, twinSettings, twinSimulationRan, onTwinSettingChange, onRunTwinSimulation }) {
+  const twin = buildDigitalTwin(profile, twinSettings);
+  const nextMilestoneText = twin.liveEsgScore >= 85
+    ? "GOLD unlocked (+ Bank Loan Eligible)"
+    : `GOLD (85/100) ${icons.trophy} (${twin.nextMilestoneDelta} points away)`;
+
+  return (
+    <>
+      <section className="card tycoon-header-card">
+        <div className="tycoon-header-copy">
+          <p className="section-kicker">Digital Twin</p>
+          <h3>{profile.name}'s Digital Twin {icons.globe}</h3>
+          <p className="muted-copy">Status: Synced with this month's operating data and AI assumptions.</p>
+        </div>
+        <div className="tycoon-header-meta">
+          <div className="tycoon-meta-item">
+            <span>Status</span>
+            <strong>Synced</strong>
+          </div>
+          <div className="tycoon-meta-item">
+            <span>Current ESG score</span>
+            <strong>{twin.liveTier.label} ({twin.liveEsgScore}/100)</strong>
+          </div>
+          <div className="tycoon-meta-item wide">
+            <span>Next milestone</span>
+            <strong>{nextMilestoneText}</strong>
+          </div>
+        </div>
+      </section>
+
+      <div className="prediction-grid">
+        <Card title="What-If Control Deck" subtitle="The controls" className="tycoon-controls-card">
+          <div className="control-group">
+            <p className="section-kicker">Operation switches</p>
+            <ToggleControl
+              label="Shift Prep Time to 6:00 AM"
+              checked={twinSettings.shiftPrepTime}
+              hint="AI Hint: Reduces peak energy tariff costs by 18%."
+              onChange={(value) => onTwinSettingChange("shiftPrepTime", value)}
+            />
+            <ToggleControl
+              label="Automate Off-Hour Power"
+              checked={twinSettings.automateOffHourPower}
+              hint="AI Hint: Ensures 100% 'Zero-Waste Close' rating."
+              onChange={(value) => onTwinSettingChange("automateOffHourPower", value)}
+            />
+            <ToggleControl
+              label="Switch to Biodegradable Packaging"
+              checked={twinSettings.biodegradablePackaging}
+              hint="AI Hint: Increases packaging cost by 8% | Decreases scope 3 carbon by 12%."
+              onChange={(value) => onTwinSettingChange("biodegradablePackaging", value)}
+            />
+          </div>
+
+          <div className="control-group">
+            <p className="section-kicker">Strategy sliders</p>
+            <SliderControl
+              label="Supplier Localism"
+              value={twinSettings.supplierLocalism}
+              min={0}
+              max={100}
+              suffix="%"
+              hint={`Current Set: ${twinSettings.supplierLocalism}% local. Moving to 90% reduces delivery emissions, but increases source cost by 5%.`}
+              onChange={(value) => onTwinSettingChange("supplierLocalism", value)}
+            />
+            <SliderControl
+              label="AC Set Point"
+              value={twinSettings.acSetPoint}
+              min={20}
+              max={26}
+              suffix="°C"
+              hint="Raising to 24°C saves RM 120/month with zero comfort impact."
+              onChange={(value) => onTwinSettingChange("acSetPoint", value)}
+            />
+          </div>
+
+          <div className="control-group">
+            <p className="section-kicker">Investment options</p>
+            <div className="investment-stack">
+              <button type="button" className={`investment-button${twinSettings.solarArray ? " active" : ""}`} onClick={() => onTwinSettingChange("solarArray", !twinSettings.solarArray)}>
+                Install 5kW Solar Array <span>Est. Cost: RM 15k</span>
+              </button>
+              <button type="button" className={`investment-button${twinSettings.upgradeChiller ? " active" : ""}`} onClick={() => onTwinSettingChange("upgradeChiller", !twinSettings.upgradeChiller)}>
+                Upgrade Chiller (Energy Star) <span>Est. Cost: RM 3k</span>
+              </button>
+            </div>
+          </div>
+        </Card>
+
+        <Card title="Live Digital Twin" subtitle="The live simulation" className="tycoon-output-card">
+          <div className="gauge-grid">
+            <ProfitGauge value={twin.profitGaugeValue} />
+            <PlanetGauge value={twin.planetGaugeValue} />
+            <LoyaltyGauge value={twin.loyaltyGaugeValue} />
+          </div>
+
+          <div className="simulation-hook-card">
+            <div>
+              <p className="section-kicker">The hook</p>
+              <h4>Projected Business Growth (Next 12 Months)</h4>
+              <p className="muted-copy">As you move the controls, the gauges update instantly. Run the full simulation to reveal the path to Gold and greener profitability.</p>
+            </div>
+            <button className="primary-button tycoon-run-button" type="button" onClick={onRunTwinSimulation}>
+              RUN 12-MONTH SIMULATION {icons.rocket}
+            </button>
+          </div>
+
+          {twinSimulationRan ? (
+            <ProjectionChart projection={twin.monthlyProjection} />
+          ) : (
+            <div className="projection-placeholder">
+              Turn the controls on the left, then run the 12-month simulation to see ESG score, operating profit, and carbon trajectory together.
+            </div>
+          )}
+
+          <div className="tycoon-footnote">
+            <strong>Decision Intelligence:</strong> This simulation uses the SME's historical energy, behavior, and waste patterns to estimate the next 12 months.
+          </div>
+        </Card>
+      </div>
+    </>
+  );
+}
+
 function UploadBox({ id, label, note, accept, onChange, onPrototypeClick }) {
   return (
     <label
@@ -1208,9 +1701,12 @@ function UploadBox({ id, label, note, accept, onChange, onPrototypeClick }) {
   );
 }
 
-function UploadReportsPage({ restaurantId, month, uploads, onUpload, onExportReport }) {
+function UploadReportsPage({ profile, restaurantId, month, uploads, onUpload, onExportReport, twinSettings }) {
   const summary = logic.getUploadSummary(restaurantId, month, uploads);
   const [prototypeMessage, setPrototypeMessage] = useState("");
+  const twin = buildDigitalTwin(profile, twinSettings);
+  const passport = buildPassportModel(profile, twin);
+  const summaryTrend = buildSummaryTrend(summary, passport.score);
 
   function handlePrototypeClick(label) {
     setPrototypeMessage(
@@ -1220,11 +1716,55 @@ function UploadReportsPage({ restaurantId, month, uploads, onUpload, onExportRep
 
   return (
     <>
+      <section className="card passport-hero-card">
+        <div className="passport-hero-top">
+          <CircleScoreGauge score={passport.score} rating={passport.rating} />
+          <div className="passport-hero-copy">
+            <p className="section-kicker">ESG Passport</p>
+            <h3>{passport.rating.label} Rating {passport.rating.icon}</h3>
+            <p className="muted-copy">
+              +{passport.scoreDelta} points since last month. You are {passport.pointsToGold} points away from Gold status and a 0.5% interest rate reduction.
+            </p>
+          </div>
+          <div className="passport-live-card-grid">
+            {passport.liveCards.map((card) => (
+              <article key={card.label} className="passport-live-card">
+                <span className="metric-label">{card.label}</span>
+                <strong>{card.value}</strong>
+                <p className="muted-copy">{card.note}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+
+        <div className="passport-badge-gallery">
+          {passport.badges.map((badge) => (
+            <article key={badge.title} className={`passport-badge-card${badge.active ? " active" : " locked"}`}>
+              <strong>{badge.title}</strong>
+              <span>{badge.active ? "Glowing / Active" : badge.note}</span>
+            </article>
+          ))}
+        </div>
+
+        <div className="passport-action-strip">
+          <div>
+            <button className="primary-button passport-report-button" type="button" onClick={onExportReport}>
+              {icons.document} Generate Bank-Ready ESG Report
+            </button>
+            <p className="muted-copy">Verified by CarbonTwin AI for Green Loan Applications.</p>
+          </div>
+          <div className="passport-social-card">
+            <strong>Top 10% of sustainable cafes in KL {icons.trophy}</strong>
+            <span>Share your impact on Instagram Stories.</span>
+          </div>
+        </div>
+      </section>
+
       <div className="workflow-strip">
         <span>1. Upload utility bill</span>
         <span>2. Upload sales CSV</span>
         <span>3. Detect anomalies</span>
-        <span>4. Export manager report</span>
+        <span>4. Generate ESG passport</span>
       </div>
 
       {prototypeMessage ? (
@@ -1281,18 +1821,19 @@ function UploadReportsPage({ restaurantId, month, uploads, onUpload, onExportRep
           )}
         </Card>
 
-        <Card title="Generated Quick Summary" subtitle="Output">
+        <Card title="Generated Quick Summary" subtitle="Live score cards, status, and proof">
           <div className="summary-grid">
             <MetricCard label="Alerts detected" value={String(summary.alertsDetected)} note="After-hours anomalies and waste patterns found." tone="mini" />
             <MetricCard label="High-priority actions" value={String(summary.highPriorityRecommendations)} note="Immediate fixes to highlight in the demo." tone="mini" />
             <MetricCard label="Predicted savings" value={`${logic.formatCurrency(summary.predictedSavings)}/month`} note="Estimated monthly savings if top actions are completed." tone="mini" />
             <MetricCard label="Estimated CO2 reduction" value={`${summary.carbonReductionPct}%`} note="Based on the current action set and alert impact." tone="mini" />
           </div>
+          <BarChart bars={summaryTrend} tone="cyan" footerLeft="Passport readiness snapshot" footerRight={`${passport.rating.label} trajectory`} />
           <p className="summary-copy">{summary.quickSummary}</p>
           <button className="primary-button" id="export-report" type="button" onClick={onExportReport}>
-            Export manager report
+            {icons.document} Generate Bank-Ready ESG Report
           </button>
-          <p className="muted-copy" id="export-status">Creates a text report for the selected restaurant.</p>
+          <p className="muted-copy" id="export-status">Creates a bank-ready ESG summary for the selected restaurant.</p>
         </Card>
       </div>
     </>
@@ -1369,7 +1910,7 @@ function AppShell() {
           page={page}
           profile={profile}
           month={state.month}
-          onMonthChange={(event) => updateState((current) => ({ ...current, month: event.target.value, showSimulation: false }))}
+          onMonthChange={(event) => updateState((current) => ({ ...current, month: event.target.value, showSimulation: false, twinSimulationRan: false }))}
         />
         <PageTabs />
 
@@ -1412,17 +1953,40 @@ function AppShell() {
               }
             />
             <Route
-              path="/upload-reports"
+              path="/prediction-lab"
+              element={
+                <PredictionPage
+                  profile={profile}
+                  twinSettings={state.twinSettings}
+                  twinSimulationRan={state.twinSimulationRan}
+                  onTwinSettingChange={(key, value) =>
+                    updateState((current) => ({
+                      ...current,
+                      twinSettings: {
+                        ...current.twinSettings,
+                        [key]: value
+                      }
+                    }))
+                  }
+                  onRunTwinSimulation={() => updateState((current) => ({ ...current, twinSimulationRan: true }))}
+                />
+              }
+            />
+            <Route
+              path="/esg-passport-hub"
               element={
                 <UploadReportsPage
+                  profile={profile}
                   restaurantId={state.restaurantId}
                   month={state.month}
                   uploads={uploads}
                   onUpload={handleUpload}
                   onExportReport={handleExportReport}
+                  twinSettings={state.twinSettings}
                 />
               }
             />
+            <Route path="/upload-reports" element={<Navigate to="/esg-passport-hub" replace />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </section>
@@ -1433,7 +1997,7 @@ function AppShell() {
 
 export default function App() {
   return (
-    <HashRouter>
+    <HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <AppShell />
     </HashRouter>
   );

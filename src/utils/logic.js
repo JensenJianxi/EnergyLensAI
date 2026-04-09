@@ -178,9 +178,11 @@ function computeFoodForecast(restaurant, month, item, range) {
   return {
     item,
     series: selectedSeries,
+    wasteSeries: selectedSeries.map((value) => round(Math.max(0.2, (menuProfile.defaultPrep - value) * menuProfile.wasteKgPerUnit), 1)),
     predictedDemand,
     recommendedPrep,
     defaultPrep: menuProfile.defaultPrep,
+    wasteKgPerUnit: menuProfile.wasteKgPerUnit,
     wasteReduction,
     expectedWasteKg,
     confidenceNote,
@@ -375,7 +377,7 @@ function buildManagerReport(restaurantId, month, uploads) {
   const summary = getUploadSummary(restaurantId, month, uploads);
 
   return [
-    "EnergyLens F&B AI Manager Report",
+    "EnergyLens F&B AI ESG Passport Report",
     "",
     `Restaurant: ${profile.name} - ${profile.location}`,
     `Reporting month: ${month}`,
@@ -383,7 +385,7 @@ function buildManagerReport(restaurantId, month, uploads) {
     `Estimated carbon: ${formatCarbon(profile.carbonEstimate)}`,
     `Predicted food waste: ${formatKg(profile.foodWaste)}`,
     `Potential savings: ${formatCurrency(profile.potentialSavings)} per month`,
-    `Green score: ${profile.greenScore}/100`,
+    `ESG score: ${profile.greenScore}/100`,
     "",
     `Alerts detected: ${summary.alertsDetected}`,
     `High-priority recommendations: ${summary.highPriorityRecommendations}`,
