@@ -19,6 +19,7 @@ const icons = {
   medal: "\u{1F948}",
   rocket: "\u{1F680}",
   document: "\u{1F4C4}",
+  download: "\u2B07",
   silver: "\u{1F948}",
   gold: "\u{1F3C6}"
 };
@@ -941,26 +942,6 @@ function Sidebar({ page, theme, loggedIn, onToggleTheme, onToggleAuth }) {
   );
 }
 
-function PageTabs() {
-  const tabs = [
-    { label: "Overview", href: "/" },
-    { label: "Staff Insights", href: "/staff-insights" },
-    { label: "Food Waste", href: "/food-waste" },
-    { label: "Prediction Lab", href: "/prediction-lab" },
-    { label: "ESG Passport Hub", href: "/esg-passport-hub" }
-  ];
-
-  return (
-    <nav className="page-tabs">
-      {tabs.map((tab) => (
-        <NavLink key={tab.href} to={tab.href} end={tab.href === "/"} className={({ isActive }) => `page-tab${isActive ? " active" : ""}`}>
-          {tab.label}
-        </NavLink>
-      ))}
-    </nav>
-  );
-}
-
 function PageHero({ page, profile, month, onMonthChange }) {
   const meta = pageMeta(page);
   const snapshot = page === "dashboard" ? dashboardScenario(profile) : null;
@@ -1003,7 +984,7 @@ function PageHero({ page, profile, month, onMonthChange }) {
   );
 }
 
-function AISummaryCard({ profile, showSimulation, onToggleSimulation }) {
+function AISummaryCard({ profile }) {
   const snapshot = dashboardScenario(profile);
 
   return (
@@ -1021,28 +1002,6 @@ function AISummaryCard({ profile, showSimulation, onToggleSimulation }) {
             <span className="category-pill behavior-pill">{snapshot.behaviorTitle}</span>
             <p>{snapshot.behaviorText}</p>
           </div>
-        </div>
-        <div className="simulation-panel">
-          <button className="primary-button simulate-impact-button" id="simulate-impact" type="button" onClick={onToggleSimulation}>
-            {`${icons.play} Simulate Impact`}
-          </button>
-          <p className="muted-copy">Digital twin preview for the current action plan.</p>
-          {showSimulation ? (
-            <div className="simulation-output">
-              <p>If all recommendations are applied:</p>
-              <strong>
-                {icons.money} Save {logic.formatCurrency(snapshot.simulatedSavings).replace("RM ", "RM")}/month
-              </strong>
-              <strong>
-                {icons.leaf} Reduce {snapshot.simulatedCarbonKg} kg CO<sub>2</sub>
-              </strong>
-              <strong>
-                {icons.trophy} ESG Score: {snapshot.currentGreenScore} -&gt; {snapshot.projectedGreenScore}
-              </strong>
-            </div>
-          ) : (
-            <div className="simulation-placeholder">Preview cost, carbon, and score uplift before taking action.</div>
-          )}
         </div>
       </div>
     </section>
@@ -1342,13 +1301,13 @@ function PriorityAppliancesCard({ profile, selectedApplianceId, onSelectApplianc
   );
 }
 
-function DashboardPage({ profile, showSimulation, onToggleSimulation, selectedApplianceId, onSelectAppliance }) {
+function DashboardPage({ profile, selectedApplianceId, onSelectAppliance }) {
   const snapshot = dashboardScenario(profile);
 
   return (
     <>
       <div className="dashboard-overview-stack">
-        <AISummaryCard profile={profile} showSimulation={showSimulation} onToggleSimulation={onToggleSimulation} />
+        <AISummaryCard profile={profile} />
 
         <div className="dashboard-metric-grid">
           <MetricCard label={`${icons.money} Savings`} value={logic.formatCurrency(profile.potentialSavings)} note="Top actions ranked by cost & carbon impact." tone="savings" extraClass="primary-metric" />
@@ -1717,6 +1676,13 @@ function UploadReportsPage({ profile, restaurantId, month, uploads, onUpload, on
   return (
     <>
       <section className="card passport-hero-card">
+        <div className="passport-download-strip">
+          <button className="primary-button passport-report-button passport-download-button" type="button" onClick={onExportReport}>
+            {icons.download} Download Bank-Ready ESG Report
+          </button>
+          <p className="muted-copy">Verified by CarbonTwin AI for Green Loan Applications.</p>
+        </div>
+
         <div className="passport-hero-top">
           <CircleScoreGauge score={passport.score} rating={passport.rating} />
           <div className="passport-hero-copy">
@@ -1744,19 +1710,6 @@ function UploadReportsPage({ profile, restaurantId, month, uploads, onUpload, on
               <span>{badge.active ? "Glowing / Active" : badge.note}</span>
             </article>
           ))}
-        </div>
-
-        <div className="passport-action-strip">
-          <div>
-            <button className="primary-button passport-report-button" type="button" onClick={onExportReport}>
-              {icons.document} Generate Bank-Ready ESG Report
-            </button>
-            <p className="muted-copy">Verified by CarbonTwin AI for Green Loan Applications.</p>
-          </div>
-          <div className="passport-social-card">
-            <strong>Top 10% of sustainable cafes in KL {icons.trophy}</strong>
-            <span>Share your impact on Instagram Stories.</span>
-          </div>
         </div>
       </section>
 
@@ -1830,10 +1783,6 @@ function UploadReportsPage({ profile, restaurantId, month, uploads, onUpload, on
           </div>
           <BarChart bars={summaryTrend} tone="cyan" footerLeft="Passport readiness snapshot" footerRight={`${passport.rating.label} trajectory`} />
           <p className="summary-copy">{summary.quickSummary}</p>
-          <button className="primary-button" id="export-report" type="button" onClick={onExportReport}>
-            {icons.document} Generate Bank-Ready ESG Report
-          </button>
-          <p className="muted-copy" id="export-status">Creates a bank-ready ESG summary for the selected restaurant.</p>
         </Card>
       </div>
     </>
@@ -1912,7 +1861,6 @@ function AppShell() {
           month={state.month}
           onMonthChange={(event) => updateState((current) => ({ ...current, month: event.target.value, showSimulation: false, twinSimulationRan: false }))}
         />
-        <PageTabs />
 
         <section className="page-content">
           <Routes>
@@ -1921,8 +1869,6 @@ function AppShell() {
               element={
                 <DashboardPage
                   profile={profile}
-                  showSimulation={state.showSimulation}
-                  onToggleSimulation={() => updateState((current) => ({ ...current, showSimulation: !current.showSimulation }))}
                   selectedApplianceId={state.selectedApplianceId}
                   onSelectAppliance={(id) => updateState((current) => ({ ...current, selectedApplianceId: id }))}
                 />

@@ -2368,12 +2368,11 @@ body[data-theme="light"] .shell {
 
 .ai-summary-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(300px, 0.9fr);
+  grid-template-columns: 1fr;
   gap: 1rem;
 }
 
-.ai-summary-panel,
-.simulation-panel {
+.ai-summary-panel {
   display: grid;
   gap: 0.85rem;
 }
@@ -3666,6 +3665,37 @@ body[data-theme="dark"] .kitchen-zone span {
   align-items: center;
 }
 
+.passport-download-strip {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding: 1rem 1.05rem;
+  border: 1px solid rgba(37, 99, 235, 0.18);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, rgba(37, 99, 235, 0.08), rgba(29, 78, 216, 0.03));
+}
+
+.passport-download-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 54px;
+  padding: 0.95rem 1.35rem;
+  border-color: rgba(37, 99, 235, 0.28);
+  background: linear-gradient(180deg, #2563eb, #1d4ed8);
+  color: #ffffff;
+  box-shadow: 0 16px 30px rgba(37, 99, 235, 0.22);
+}
+
+.passport-download-button:hover {
+  border-color: rgba(37, 99, 235, 0.34);
+  background: linear-gradient(180deg, #1d4ed8, #1e40af);
+  box-shadow: 0 18px 32px rgba(37, 99, 235, 0.28);
+}
+
 .passport-score-gauge {
   --passport-ring: #94a3b8;
   display: grid;
@@ -3744,24 +3774,6 @@ body[data-theme="dark"] .kitchen-zone span {
   font-size: 0.88rem;
 }
 
-.passport-action-strip {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  align-items: center;
-}
-
-.passport-social-card {
-  display: grid;
-  gap: 0.24rem;
-  padding: 1rem;
-  min-width: 280px;
-}
-
-.passport-social-card span {
-  color: var(--text-secondary);
-}
-
 @media (max-width: 1200px) {
   .prediction-grid,
   .passport-hero-top {
@@ -3775,7 +3787,7 @@ body[data-theme="dark"] .kitchen-zone span {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .passport-action-strip,
+  .passport-download-strip,
   .simulation-hook-card {
     flex-direction: column;
     align-items: flex-start;
