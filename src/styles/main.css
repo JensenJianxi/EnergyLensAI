@@ -3791,6 +3791,212 @@ body[data-theme="dark"] .kitchen-zone span {
   }
 }
 
+@media (max-width: 780px) {
+  body {
+    overflow-x: hidden;
+  }
+
+  .shell,
+  body[data-theme="light"] .shell,
+  body[data-theme="dark"] .shell {
+    width: min(100%, 430px);
+    margin: 0 auto;
+    min-height: 100vh;
+    grid-template-columns: 1fr;
+  }
+
+  .reference-sidebar,
+  body[data-theme="light"] .reference-sidebar,
+  body[data-theme="dark"] .reference-sidebar {
+    position: static;
+    top: auto;
+    height: auto;
+    gap: 0.75rem;
+    padding: 0.85rem;
+  }
+
+  .main-panel,
+  body[data-theme="light"] .main-panel,
+  body[data-theme="dark"] .main-panel {
+    padding: 0.85rem;
+  }
+
+  .page-content {
+    gap: 0.75rem;
+  }
+
+  .card,
+  .metric-card,
+  .upload-box,
+  .workflow-strip,
+  .sidebar-brand-card,
+  .sidebar-auth-card,
+  .theme-toggle,
+  .page-hero-card,
+  .page-tabs {
+    border-radius: 18px;
+  }
+
+  .metric-card,
+  .card,
+  .upload-box,
+  .workflow-strip {
+    padding: 0.9rem;
+  }
+
+  .sidebar-group {
+    gap: 0.55rem;
+  }
+
+  .nav-link {
+    padding: 0.82rem 0.88rem;
+  }
+
+  .page-hero-card {
+    gap: 0.85rem;
+  }
+
+  .hero-logo {
+    width: 72px;
+    height: 72px;
+  }
+
+  .hero-copy h2 {
+    font-size: clamp(1.9rem, 7vw, 2.35rem);
+    line-height: 1.02;
+  }
+
+  .hero-copy .muted-copy {
+    font-size: 0.98rem;
+    line-height: 1.45;
+  }
+
+  .page-tabs {
+    gap: 0.7rem 1rem;
+    padding: 0.85rem 0.95rem;
+  }
+
+  .page-tab {
+    font-size: 0.98rem;
+  }
+
+  .dashboard-metric-grid,
+  .dashboard-secondary-grid,
+  .content-grid.two-up,
+  .content-grid.three-up,
+  .food-top-row,
+  .prediction-grid,
+  .passport-hero-top,
+  .passport-live-card-grid,
+  .passport-badge-gallery,
+  .gauge-grid,
+  .summary-grid,
+  .layout-hero-wrap,
+  .dashboard-bottom-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .metric-card {
+    min-height: 132px;
+  }
+
+  .metric-value {
+    margin-top: 0.48rem;
+    font-size: clamp(1.6rem, 8vw, 2.15rem);
+  }
+
+  .dashboard-secondary-grid .secondary-stat-card strong,
+  .passport-live-card strong,
+  .impact-tile strong {
+    font-size: 1.2rem;
+  }
+
+  .workflow-strip {
+    gap: 0.55rem;
+  }
+
+  .workflow-strip span {
+    padding: 0.68rem 0.78rem;
+  }
+
+  .upload-box {
+    gap: 0.7rem;
+    min-height: auto;
+  }
+
+  .upload-tag,
+  .upload-cta,
+  .category-pill,
+  .trend-pill,
+  .badge {
+    font-size: 0.74rem;
+  }
+
+  .kitchen-layout-board {
+    min-height: 340px;
+  }
+
+  .kitchen-zone span {
+    font-size: 0.66rem;
+  }
+
+  .appliance-marker-label {
+    font-size: 0.72rem;
+  }
+}
+
+@media (max-width: 430px) {
+  .shell,
+  body[data-theme="light"] .shell,
+  body[data-theme="dark"] .shell {
+    width: 100%;
+  }
+
+  .reference-sidebar,
+  .main-panel,
+  body[data-theme="light"] .reference-sidebar,
+  body[data-theme="light"] .main-panel,
+  body[data-theme="dark"] .reference-sidebar,
+  body[data-theme="dark"] .main-panel {
+    padding: 0.75rem;
+  }
+
+  .metric-card,
+  .card,
+  .upload-box,
+  .workflow-strip,
+  .sidebar-brand-card,
+  .sidebar-auth-card,
+  .theme-toggle,
+  .page-hero-card,
+  .page-tabs {
+    border-radius: 16px;
+  }
+
+  .hero-copy h2 {
+    font-size: clamp(1.7rem, 8.4vw, 2.05rem);
+  }
+
+  .hero-meta-item,
+  .hero-select {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .hero-select select {
+    width: 100%;
+  }
+
+  .page-tab {
+    font-size: 0.94rem;
+  }
+
+  .workflow-strip span {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
 body[data-theme="light"] .control-toggle,
 body[data-theme="light"] .slider-control,
 body[data-theme="light"] .investment-button,
