@@ -1418,17 +1418,6 @@ function StaffInsightsPage({ restaurantId, month, shift, onShiftChange }) {
         </Card>
       </div>
 
-      <Card title="Behavior Scoreboard" subtitle="Engage">
-        <div className="scoreboard-grid">
-          {insights.profile.leaderboard.map((team) => (
-            <article key={team.team} className="team-score-card">
-              <p className="metric-label">{team.team}</p>
-              <h4>{team.score}/100</h4>
-              <p className="muted-copy">{team.badge} / {team.incidents} incidents / {team.points} pts</p>
-            </article>
-          ))}
-        </div>
-      </Card>
     </>
   );
 }
@@ -1676,13 +1665,6 @@ function UploadReportsPage({ profile, restaurantId, month, uploads, onUpload, on
   return (
     <>
       <section className="card passport-hero-card">
-        <div className="passport-download-strip">
-          <button className="primary-button passport-report-button passport-download-button" type="button" onClick={onExportReport}>
-            {icons.download} Download Bank-Ready ESG Report
-          </button>
-          <p className="muted-copy">Verified by EnergyLens for Green Loan Applications.</p>
-        </div>
-
         <div className="passport-hero-top">
           <CircleScoreGauge score={passport.score} rating={passport.rating} />
           <div className="passport-hero-copy">
@@ -1694,10 +1676,18 @@ function UploadReportsPage({ profile, restaurantId, month, uploads, onUpload, on
           </div>
           <div className="passport-live-card-grid">
             {passport.liveCards.map((card) => (
-              <article key={card.label} className="passport-live-card">
+              <article key={card.label} className={`passport-live-card${card.label === "Loan readiness" ? " loan-readiness-card" : ""}`}>
                 <span className="metric-label">{card.label}</span>
                 <strong>{card.value}</strong>
                 <p className="muted-copy">{card.note}</p>
+                {card.label === "Loan readiness" ? (
+                  <>
+                    <button className="primary-button passport-report-button passport-download-button" type="button" onClick={onExportReport}>
+                      {icons.download} Download Bank-Ready ESG Report
+                    </button>
+                    <p className="muted-copy passport-download-note">Verified by EnergyLens for Green Loan Applications.</p>
+                  </>
+                ) : null}
               </article>
             ))}
           </div>
